@@ -24,7 +24,7 @@ Discovery RPC output contains only the public application ID, first-name initial
 6. **Message scope:** reported message text is available only while its report is open or under review; the private admin-role helper has no client execute grant.
 7. **Activity limits:** inserts for likes, passes, messages, reports and photos use per-user rolling-window limits.
 8. **Discovery and photo controls:** a gender-filtered narrow discovery RPC and database-ordered primary/reorder operations. Photo reports can be reviewed, hidden or restored by admins; reported-image access is audited and uses a short-lived signed URL function, while member photo access uses a per-request authorized proxy.
-9. **Admin member review:** privileged member search, account status changes, and audit-log reads are performed through role-checked RPCs. Suspended, banned, and deleted profiles lose admin RPC access even if a role row remains.
+9. **Admin member review:** privileged member search, account status changes, suspicious-account signals, and audit-log reads are performed through role-checked RPCs. Suspicious-account signals are advisory and do not trigger automatic restrictions. Suspended, banned, and deleted profiles lose admin RPC access even if a role row remains.
 
 All seventeen migrations are applied to the linked production project. New public profile IDs use 80 cryptographically random bits and a database uniqueness constraint. Pausing hides users from new discovery but leaves their active mutual matches and chats usable; suspended/banned accounts cannot read matched profiles or messages. Changes must be made through new reviewed migrations and pushed intentionally.
 

@@ -5,6 +5,7 @@ const $ = (selector) => document.querySelector(selector);
 const status = $('#admin-status');
 const metrics = $('#admin-metrics');
 const analytics = $('#admin-analytics');
+const suspicious = $('#admin-suspicious');
 const reports = $('#admin-reports');
 const users = $('#admin-users');
 const audit = $('#admin-audit');
@@ -42,8 +43,20 @@ async function loadDashboard() {
     <label>Admin note<textarea data-note maxlength="1000" rows="2" placeholder="Optional audit note"></textarea></label>
     <div class="admin-report-actions"><button class="primary-button" type="button" data-save-report>Save review</button></div>
     </article>`).join('') : '<p class="empty-state">No reports have been filed.</p>';
-  await Promise.all([loadUsers(), loadAudit(), loadAnalytics()]);
+  await Promise.all([loadUsers(), loadAudit(), loadAnalytics(), loadSuspiciousAccounts()]);
   showStatus('Administrator access verified. Reported message/photo access is requested on demand and logged.');
+}
+
+async function loadSuspiciousAccounts() {
+  const { data, error } = await supabase.rpc('admin_list_suspicious_accounts', { p_page: 0 });
+  if (error) throw error;
+  const rows = data || [];
+  suspicious.innerHTML = rows.length ? rows.map((user) => `<article class="admin-report" data-suspicious-user="${escapeHtml(user.public_user_id)}">
+    <h3>${escapeHtml(user.first_name)} · ${escapeHtml(user.public_user_id)}</h3>
+    <p>Joined ${new Date(user.created_at).toLocaleDateString()} · ${Number(user.open_reports)} open reports · ${Number(user.likes_last_24h)} likes in 24 hours · ${Number(user.matching_long_bios)} matching long biographies</p>
+    <ul>${(user.reasons || []).map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
+    <button class="secondary-button" type="button" data-open-member-review>Review account</button>
+  </article>`).join('') : '<p class="empty-state">No accounts currently meet the review signals.</p>';
 }
 
 async function loadAnalytics() {
@@ -104,6 +117,14 @@ users.addEventListener('click', async (event) => {
     button.disabled = false;
     showStatus(error.message || 'Account action failed.', true);
   }
+});
+
+suspicious.addEventListener('click', (event) => {
+  const card = event.target.closest('[data-suspicious-user]');
+  if (!card || !event.target.closest('[data-open-member-review]')) return;
+  $('#admin-user-query').value = card.dataset.suspiciousUser;
+  loadUsers().catch((error) => showStatus(error.message || 'Could not load that member.', true));
+  $('#admin-user-query').focus();
 });
 
 reports.addEventListener('click', async (event) => {
