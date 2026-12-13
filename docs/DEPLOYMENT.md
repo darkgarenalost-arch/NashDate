@@ -2,7 +2,7 @@
 
 ## Supabase and Google OAuth
 
-The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130011` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
+The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130014` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
 
 Google OAuth credentials have not been created yet. Email, Phone and Anonymous sign-in are disabled in Supabase; currently no sign-in provider is enabled. Before launching:
 
@@ -18,6 +18,8 @@ The app checks that the Supabase session provider is `google`; the database also
 The `delete-account` Edge Function in `supabase/functions/delete-account/` is deployed with JWT verification enabled. Supabase supplies its secret key only inside the Edge Function runtime. The unauthenticated smoke test and `pages.dev` CORS preflight pass. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. Once Google OAuth is configured, test full deletion with a disposable Google account.
 
 The `admin-reported-photo` Edge Function is deployed with JWT verification and uses the same runtime secret and origin handling. It verifies the administrator through a database RPC that writes an audit row before minting a 60-second signed image URL. Its unauthenticated request and Cloudflare Pages preflight checks pass.
+
+The `profile-photo` Edge Function source is in the repository, but it is not deployed and its frontend integration is not yet published. It must be deployed with JWT verification before publishing the updated frontend. It downloads each object using the member's JWT so Storage RLS checks current eligibility and block state on each fetch; responses are `no-store`. Authenticated image reads need verification after Google OAuth is configured.
 
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 

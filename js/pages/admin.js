@@ -4,6 +4,7 @@ import { currentGoogleSession } from '../auth/session.js';
 const $ = (selector) => document.querySelector(selector);
 const status = $('#admin-status');
 const metrics = $('#admin-metrics');
+const analytics = $('#admin-analytics');
 const reports = $('#admin-reports');
 const users = $('#admin-users');
 const audit = $('#admin-audit');
@@ -41,8 +42,23 @@ async function loadDashboard() {
     <label>Admin note<textarea data-note maxlength="1000" rows="2" placeholder="Optional audit note"></textarea></label>
     <div class="admin-report-actions"><button class="primary-button" type="button" data-save-report>Save review</button></div>
     </article>`).join('') : '<p class="empty-state">No reports have been filed.</p>';
-  await Promise.all([loadUsers(), loadAudit()]);
+  await Promise.all([loadUsers(), loadAudit(), loadAnalytics()]);
   showStatus('Administrator access verified. Reported message/photo access is requested on demand and logged.');
+}
+
+async function loadAnalytics() {
+  const { data, error } = await supabase.rpc('admin_activity_analytics', { p_days: 30 });
+  if (error) throw error;
+  const rows = data || [];
+  if (!rows.length) { analytics.innerHTML = '<p class="empty-state">No activity data available.</p>'; return; }
+  const series = [
+    ['registrations', 'Registrations', '#e7a87e'], ['likes', 'Likes', '#d17c86'],
+    ['matches', 'Matches', '#b69adc'], ['messages', 'Messages', '#81b5aa'], ['reports', 'Reports', '#d6c786']
+  ];
+  const maxima = Object.fromEntries(series.map(([key]) => [key, Math.max(1, ...rows.map((row) => Number(row[key])))]));
+  analytics.innerHTML = `<div class="analytics-legend">${series.map(([, label, color]) => `<span><i style="--series:${color}"></i>${label}</span>`).join('')}</div>
+    <div class="analytics-chart" role="img" aria-label="Daily registrations, likes, matches, messages and reports for the last 30 days">${rows.map((row) => `<div class="analytics-day" title="${escapeHtml(row.day)}">${series.map(([key, , color]) => `<i style="--series:${color};--height:${Math.round(Number(row[key]) / maxima[key] * 100)}%"></i>`).join('')}</div>`).join('')}</div>
+    <details class="analytics-details"><summary>View daily counts</summary><div class="analytics-table-wrap"><table><thead><tr><th>Date</th>${series.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr><th scope="row">${escapeHtml(row.day)}</th>${series.map(([key]) => `<td>${Number(row[key]).toLocaleString()}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
 
 async function loadUsers() {
