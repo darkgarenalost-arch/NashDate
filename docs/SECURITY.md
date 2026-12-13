@@ -14,7 +14,7 @@
 
 ## Checks performed on the connected project
 
-`supabase migration list --remote` confirmed migrations `202612130001` through `202612130014` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
+`supabase migration list --remote` confirmed migrations `202612130001` through `202612130015` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
 
 Repeat the anonymous API check from the repository root:
 
@@ -29,6 +29,7 @@ These anonymous checks do not prove protections for an authenticated malicious m
 - The admin dashboard supports member search, audited account status actions, a 30-day aggregate activity chart, and an audit-log viewer. Role management UI remains absent. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
 - Uploaded images are automatically approved until someone reports them; there is no proactive photo moderation queue.
 - Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
+- Admin audit records retain the actor's public NashDate ID while the internal Auth UUID is nulled on account deletion; target IDs are removed when the target profile is deleted.
 - Reported-photo review and hide/restore RPCs are deployed and administrator-checked. The signed-photo Edge Function is deployed with JWT verification; its unauthenticated request and Cloudflare Pages preflight checks pass.
 - Member-photo delivery is being moved to the `profile-photo` Edge Function so Storage RLS is checked on each fetch. The function is not deployed yet; authorized reads and immediate block enforcement need authenticated integration tests.
 - No CAPTCHA, signup/IP/device activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented. Database write limits are account-scoped.

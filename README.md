@@ -26,7 +26,7 @@ Before enabling sign-in, complete the Supabase and Google setup in `docs/DEPLOYM
 
 ## Database
 
-The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130014` are applied to that project. To check status:
+The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130015` are applied to that project. To check status:
 
 ```powershell
 supabase migration list --remote
