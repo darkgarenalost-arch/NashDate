@@ -9,12 +9,13 @@
 - The `profile-photos` bucket is private, has an image/WebP allowlist and size cap, and uses storage policies for upload, authorized reads, and removal. Current member delivery still uses short-lived signed URLs; the prepared Edge proxy will recheck Storage policies on each fetch once deployed and integrated.
 - RLS is enabled for profiles, photos, likes, passes, matches, blocks, messages, reports, verification records, admin roles and audit logs.
 - A trigger prevents profile activation unless the caller is Google-authenticated and has an approved primary photo.
+- Paused profiles are excluded from new discovery while active matched users retain existing profile, photo, and chat access. Suspended, banned, and deleted accounts fail matched-profile, photo, and message authorization checks.
 - Admin RPCs check `admin_roles` on every call. Report decisions and account actions create audit rows. Reported message text is returned only for an open/reviewing report, on demand, with a read audit entry.
 - Database triggers cap likes at 100/hour, passes at 200/hour, messages at 30/minute, reports at 10/day and uploaded-photo attempts at 10/day, per account.
 
 ## Checks performed on the connected project
 
-`supabase migration list --remote` confirmed migrations `202612130001` through `202612130016` are applied. New public profile IDs contain 80 cryptographically random bits and are backed by a unique database constraint. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
+`supabase migration list --remote` confirmed migrations `202612130001` through `202612130017` are applied. New public profile IDs contain 80 cryptographically random bits and are backed by a unique database constraint. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
 
 Repeat the anonymous API check from the repository root:
 
