@@ -7,6 +7,15 @@ const status = document.querySelector('#auth-status');
 const year = document.querySelector('#year');
 if (year) year.textContent = String(new Date().getFullYear());
 
+function signInErrorMessage(error) {
+  const message = error instanceof Error ? error.message : '';
+  const normalized = message.toLowerCase();
+  if (normalized.includes('provider') && (normalized.includes('not enabled') || normalized.includes('unsupported'))) {
+    return 'Google sign-in is not active yet. The site owner must enable Google in Supabase Auth before members can register.';
+  }
+  return message || 'Sign-in could not be started. Please try again.';
+}
+
 if (button && status) {
   if (!isSupabaseConfigured) {
     status.textContent = 'Google sign-in setup is required before accounts can be created.';
@@ -20,7 +29,7 @@ if (button && status) {
     try {
       await signInWithGoogle();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Sign-in could not be started. Please try again.';
+      status.textContent = signInErrorMessage(error);
       status.classList.add('is-error');
       button.disabled = false;
     }
