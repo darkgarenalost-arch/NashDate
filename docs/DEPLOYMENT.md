@@ -19,7 +19,7 @@ The `delete-account` Edge Function in `supabase/functions/delete-account/` is de
 
 The `admin-reported-photo` Edge Function is deployed with JWT verification and uses the same runtime secret and origin handling. It verifies the administrator through a database RPC that writes an audit row before minting a 60-second signed image URL. Its unauthenticated request and Cloudflare Pages preflight checks pass.
 
-The `profile-photo` Edge Function source is in the repository, but it is not deployed and its frontend integration is not yet published. It must be deployed with JWT verification before publishing the updated frontend. It downloads each object using the member's JWT so Storage RLS checks current eligibility and block state on each fetch; responses are `no-store`. Authenticated image reads need verification after Google OAuth is configured.
+The `profile-photo` Edge Function is deployed with JWT verification, and the frontend uses it for member photo reads. It downloads each object using the member's JWT so Storage RLS checks current eligibility and block state on each fetch; responses are `no-store`. An unauthenticated request returns HTTP 401 and the Cloudflare Pages preflight passes. Authenticated image reads need verification after Google OAuth is configured.
 
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 

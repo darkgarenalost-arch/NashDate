@@ -1,5 +1,5 @@
 import { supabase } from '../config/supabase.js';
-import { signedPhotos } from './photo-service.js';
+import { authorizedPhotos } from './photo-service.js';
 
 export async function likeProfile(publicUserId) {
   const { data, error } = await supabase.rpc('like_profile', { p_public_user_id: publicUserId });
@@ -26,15 +26,16 @@ export async function getLikes(incoming = true) {
   const { data, error } = await supabase.rpc('list_likes', { p_incoming: incoming });
   if (error) throw error;
   return Promise.all((data || []).map(async (profile) => ({
-    ...profile, photos: await signedPhotos(profile.photo_paths || [])
+    ...profile, photos: await authorizedPhotos(profile.photo_paths || [])
   })));
 }
 
-export async function getMatches() {
+export async function getMatches({ includePhotos = true } = {}) {
   const { data, error } = await supabase.rpc('list_matches');
   if (error) throw error;
+  if (!includePhotos) return data || [];
   return Promise.all((data || []).map(async (profile) => ({
-    ...profile, photos: await signedPhotos(profile.photo_paths || [])
+    ...profile, photos: await authorizedPhotos(profile.photo_paths || [])
   })));
 }
 

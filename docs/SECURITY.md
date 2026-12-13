@@ -6,7 +6,7 @@
 - Discovery returns only a first initial, age and photo paths. Full profile detail requires an active mutual match and no block.
 - Social tables deny direct client writes. Likes and matching run in transactional RPCs; match pairs are unique.
 - Messages can be selected only by active match participants and can be inserted/read through match-checked RPCs. Blocks close active matches and prevent later discovery or messaging.
-- The `profile-photos` bucket is private, has an image/WebP allowlist and size cap, and uses storage policies for upload, authorized reads, and removal. Current member delivery still uses short-lived signed URLs; the prepared Edge proxy will recheck Storage policies on each fetch once deployed and integrated.
+- The `profile-photos` bucket is private, has an image/WebP allowlist and size cap, and uses storage policies for upload, authorized reads, and removal. Member delivery uses the deployed `profile-photo` Edge proxy to recheck Storage policies on each fetch and return no-store responses. Authenticated image reads need integration testing after Google OAuth is configured.
 - RLS is enabled for profiles, photos, likes, passes, matches, blocks, messages, reports, verification records, admin roles and audit logs.
 - A trigger prevents profile activation unless the caller is Google-authenticated and has an approved primary photo.
 - Paused profiles are excluded from new discovery while active matched users retain existing profile, photo, and chat access. Suspended, banned, and deleted accounts fail matched-profile, photo, and message authorization checks.
@@ -32,7 +32,7 @@ These anonymous checks do not prove protections for an authenticated malicious m
 - Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
 - Admin audit records retain the actor's public NashDate ID while the internal Auth UUID is nulled on account deletion; target IDs are removed when the target profile is deleted.
 - Reported-photo review and hide/restore RPCs are deployed and administrator-checked. The signed-photo Edge Function is deployed with JWT verification; its unauthenticated request and Cloudflare Pages preflight checks pass.
-- Member-photo delivery is being moved to the `profile-photo` Edge Function so Storage RLS is checked on each fetch. The function is not deployed yet; authorized reads and immediate block enforcement need authenticated integration tests.
+- Member-photo delivery uses the deployed `profile-photo` Edge Function so Storage RLS is checked on each fetch. Its unauthenticated request returns HTTP 401 and Cloudflare Pages preflight passes; authorized reads and immediate block enforcement need authenticated integration tests.
 - No CAPTCHA, signup/IP/device activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented. Database write limits are account-scoped.
 - Verification records are a schema placeholder. There is no selfie/liveness provider or verified badge flow.
 - No authenticated-user security tests have been run. Anonymous API results alone are not a production security sign-off.

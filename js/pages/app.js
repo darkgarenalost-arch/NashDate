@@ -5,7 +5,7 @@ import { discoverProfiles, profileDetails } from '../services/discovery-service.
 import { getLikes, getMatches, likeProfile, passProfile, blockUser, unmatch } from '../services/social-service.js';
 import { loadMessages, markRead, recentMessages, sendMessage, subscribeToMessages } from '../services/chat-service.js';
 import { submitReport } from '../services/report-service.js';
-import { removePhoto, reorderPhotos, setPrimaryPhoto, signedPhotos, uploadPhotos } from '../services/photo-service.js';
+import { removePhoto, reorderPhotos, setPrimaryPhoto, authorizedPhotos, uploadPhotos } from '../services/photo-service.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const appStatus = $('#app-status');
@@ -331,7 +331,7 @@ async function showProfileModal(profile, matched) {
   $('#profile-modal-content').innerHTML = `<div class="matched-profile"><p class="eyebrow">${matched ? 'A mutual connection' : 'Your NashDate profile'}</p><h1>${escapeHtml(profile.first_name)} · ${Number(profile.age)}</h1>${matched && profile.relationship_goal ? `<p class="intention-callout">Relationship intention: <strong>${escapeHtml(profile.relationship_goal)}</strong></p>` : ''}<div class="app-photo-strip">${photos.map((url) => `<img src="${photoUrl(url)}" alt="Profile photo">`).join('')}</div>${matched ? `<div class="profile-info-list"><div class="profile-info-item"><span>Profession</span><strong>${escapeHtml(profile.profession)}</strong></div><div class="profile-info-item"><span>Education</span><strong>${escapeHtml(profile.education)}</strong></div></div><p class="profile-bio">${escapeHtml(profile.bio || '')}</p><div class="interest-tags">${(profile.interests || []).map((interest) => `<span class="interest-tag">${escapeHtml(interest)}</span>`).join('')}</div>` : ''}${matched ? `<div class="settings-actions"><button class="primary-button" id="modal-chat" type="button">Message</button><button class="danger-button" id="modal-unmatch" type="button">Unmatch</button><button class="danger-button" id="modal-block" type="button">Block</button><button class="secondary-button" id="modal-report" type="button">Report</button></div>` : ''}</div>`;
   dialog.showModal();
   if (matched) {
-    const match = (await getMatches()).find((item) => item.public_user_id === profile.public_user_id);
+    const match = (await getMatches({ includePhotos: false })).find((item) => item.public_user_id === profile.public_user_id);
     $('#modal-chat')?.addEventListener('click', () => { dialog.close(); if (match) openChat(match); });
     $('#modal-unmatch')?.addEventListener('click', async () => { if (!match) return; try { await unmatch(match.match_id); dialog.close(); await renderMatches(); setStatus('The match and conversation are now closed.', 'success'); } catch (error) { setStatus(errorMessage(error), 'error'); } });
     $('#modal-block')?.addEventListener('click', async () => { try { await blockUser(profile.public_user_id); dialog.close(); await renderMatches(); setStatus('This member is blocked from discovery and messaging.', 'success'); } catch (error) { setStatus(errorMessage(error), 'error'); } });
@@ -341,7 +341,7 @@ async function showProfileModal(profile, matched) {
 
 async function renderMyProfile() {
   const view = $('#view-profile');
-  const photos = await signedPhotos(me.photo_paths || []);
+  const photos = await authorizedPhotos(me.photo_paths || []);
   view.innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your account</p><h1>Profile</h1><p>${escapeHtml(me.public_user_id)} · ${me.account_status === 'active' ? 'Active' : 'Incomplete'}</p></div></div><div class="profile-settings"><div class="settings-summary">${photos[0] ? `<img src="${photoUrl(photos[0])}" alt="Your primary profile photo">` : '<span class="avatar"></span>'}<div><h2>${escapeHtml(me.first_name)}</h2><p>${escapeHtml(me.profession)} · ${escapeHtml(me.relationship_goal)}</p><p>Your full details are shared only after a mutual match.</p></div></div><div class="settings-actions"><a class="secondary-button" href="/onboarding.html?edit=1">Edit profile</a><button class="secondary-button" id="pause-profile" type="button">${me.is_paused ? 'Resume discovery' : 'Pause discovery'}</button><button class="secondary-button" id="manage-photos" type="button">Manage photos</button><button class="danger-button" id="sign-out-profile" type="button">Sign out</button></div><div class="settings-actions"><a class="secondary-button" href="/privacy.html">Privacy policy</a><a class="secondary-button" href="/terms.html">Terms</a><button class="danger-button" id="delete-account" type="button">Delete account</button></div><div class="form-feedback" id="profile-feedback"></div></div>`;
   $('#pause-profile').addEventListener('click', async () => {
     const next = !me.is_paused;
@@ -359,7 +359,7 @@ async function renderMyProfile() {
 
 async function showPhotoManager() {
   const dialog = $('#profile-modal');
-  const photos = await signedPhotos(me.photo_paths || []);
+  const photos = await authorizedPhotos(me.photo_paths || []);
   const paths = me.photo_paths || [];
   $('#profile-modal-content').innerHTML = `<h2 class="modal-heading">Manage photos</h2><p class="modal-copy">Your primary photo is mandatory. Up to three photos are allowed.</p><div class="photo-manager">${photos.map((url, index) => `<div class="managed-photo">${`<img src="${photoUrl(url)}" alt="Photo ${index + 1}">`}<span>${index === 0 ? 'Primary' : `Photo ${index + 1}`}</span><div class="managed-photo-actions"><button type="button" class="secondary-button" data-primary="${index}">Make primary</button><button type="button" class="secondary-button" data-move="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>Move up</button><button type="button" class="secondary-button" data-move="${index}" data-direction="1" ${index === paths.length - 1 ? 'disabled' : ''}>Move down</button><button type="button" class="danger-button" data-remove="${index}">Remove</button></div></div>`).join('')}</div>${paths.length < 3 ? '<label class="upload-box" for="add-photos"><span class="upload-icon">＋</span><span><strong>Add photos</strong><small>JPEG, PNG or WebP. Up to 10 MB each.</small></span><input id="add-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>' : '<p class="form-feedback">You have reached the three-photo limit.</p>'}<p id="photo-manager-feedback" class="form-feedback"></p>`;
   dialog.showModal();

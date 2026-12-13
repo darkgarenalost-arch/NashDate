@@ -1,6 +1,6 @@
 import { currentGoogleSession } from '../auth/session.js';
 import { getMyProfile, saveProfile } from '../services/profile-service.js';
-import { uploadPhotos, signedPhotos } from '../services/photo-service.js';
+import { uploadPhotos, authorizedPhotos } from '../services/photo-service.js';
 
 const form = document.querySelector('#onboarding-form');
 const feedback = document.querySelector('#onboarding-feedback');
@@ -69,7 +69,7 @@ async function initialize() {
       return;
     }
     if (existingProfile) fillProfile(existingProfile);
-    const photos = await signedPhotos(existingProfile?.photo_paths || []);
+    const photos = await authorizedPhotos(existingProfile?.photo_paths || []);
     photoInput.required = photos.length === 0;
     photos.forEach((url, index) => {
       const img = document.createElement('img');
