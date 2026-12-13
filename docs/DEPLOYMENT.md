@@ -30,6 +30,8 @@ After OAuth is active, assign the first operator role using the owner-only instr
 - Build output directory: repository root (`/`)
 - Production branch: `main`
 
+Cloudflare Pages reads the repository's `_headers` file for browser security headers. The Content Security Policy permits the Supabase project, Realtime WebSockets, the Supabase SDK on `esm.sh`, and the Google Fonts used by the landing page. Review it if any external asset or service is added.
+
 Use the GitHub repository `darkgarenalost-arch/NashDate`. Cloudflare Pages should serve `index.html` directly. Add the deployed origin to Supabase Auth redirects and enable HTTPS.
 
 ## Before public launch
