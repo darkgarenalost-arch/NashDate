@@ -1,5 +1,6 @@
 import { signInWithGoogle, getCurrentSession } from './auth/auth.js';
 import { isSupabaseConfigured, supabase } from './config/supabase.js';
+import { getMyProfile } from './services/profile-service.js';
 
 const button = document.querySelector('#google-sign-in');
 const status = document.querySelector('#auth-status');
@@ -28,9 +29,9 @@ if (button && status) {
   if (supabase) {
     getCurrentSession().then((session) => {
       if (session) {
-        status.classList.remove('is-error');
-        status.textContent = 'You’re signed in. Profile setup will be available when onboarding is implemented.';
-        button.disabled = true;
+        getMyProfile().then((profile) => {
+          window.location.replace(profile?.account_status === 'active' ? '/app.html' : '/onboarding.html');
+        }).catch(() => { window.location.replace('/onboarding.html'); });
       }
     }).catch(() => {
       status.textContent = 'Your session could not be checked. You can try signing in again.';

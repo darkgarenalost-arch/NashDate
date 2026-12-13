@@ -1,18 +1,29 @@
 # Configuration and deployment
 
-## Supabase
+## Supabase and Google OAuth
 
-1. The repository is connected to project `zdeetvdgzeeizezrinfv`; `js/config/supabase.js` contains the project URL and publishable key. That key is public by design; security depends on RLS. Never use a service-role key here.
-2. Set the Google OAuth client credentials in Supabase Auth provider settings; never place the Google client secret in the browser.
-3. Add the local and production site origins to Supabase Auth redirect URL allowlists. Set the production Site URL after Cloudflare gives you the final URL.
-4. Enable Google, then disable Email, Phone and Anonymous sign-in so Google is the only provider.
-5. The foundation SQL migration is applied. Apply future reviewed migrations before enabling their user-facing features.
-6. Add the eventual Cloudflare Pages production URL and preview URLs to Supabase Auth's redirect allowlist.
+The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130004` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
+
+Google OAuth credentials have not been created yet. Before launching:
+
+1. Create a Google OAuth client for a web application in Google Cloud Console.
+2. Add the Supabase Auth callback URL shown in the Supabase Google provider settings to the Google client's authorized redirect URIs.
+3. Enter the Google client ID and client secret directly in Supabase Auth → Providers → Google. Do not paste the secret into this repository or a chat.
+4. Enable Google and disable Email, Phone and Anonymous providers so Google is the only authentication method.
+5. Add localhost during development and the final Cloudflare site origin to Supabase Auth's redirect URL allowlist. Set the production Site URL after Cloudflare provides the `pages.dev` or custom-domain URL.
+6. Test a new Google sign-in, callback, onboarding, sign-out and sign-in again before opening the site to members.
+
+The app checks that the Supabase session provider is `google`; the database also blocks non-Google profile activation.
 
 ## Cloudflare Pages
 
-Deploy the repository as a static site with the repository root as the output directory. No build command is required. Configure a custom domain and add its exact origin to Supabase Auth. Turn on HTTPS. Keep Supabase schema migrations in source control and apply them through a controlled deployment workflow.
+- Framework preset: **None**
+- Build command: blank
+- Build output directory: repository root (`/`)
+- Production branch: `main`
 
-## Current foundation limit
+Use the GitHub repository `darkgarenalost-arch/NashDate`. Cloudflare Pages should serve `index.html` directly. Add the deployed origin to Supabase Auth redirects and enable HTTPS.
 
-The Supabase project settings and owner-only profile migration are connected. Google OAuth remains disabled until its Google client credentials are entered in Supabase. Consent UI/persistence, onboarding, dating features and production security tests are not yet implemented.
+## Before public launch
+
+The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard and moderation, photo review, account deletion with private object cleanup, CAPTCHA/rate limits and abuse detection, authenticated direct-API security tests, operator contact information and legal review. See `SECURITY.md` for the tested boundary and outstanding checks.

@@ -1,29 +1,33 @@
 # NashDate
 
-A privacy-first dating platform foundation for adults who currently live in Nashik, Maharashtra. The frontend is static HTML, CSS and vanilla JavaScript. Supabase provides Auth, PostgreSQL and Storage; Cloudflare Pages serves the static site.
+NashDate is a mobile-first dating platform foundation for adults who currently live in Nashik, Maharashtra. The site uses static HTML, CSS and vanilla JavaScript. Supabase provides Google OAuth, PostgreSQL, private photo storage and Realtime; Cloudflare Pages serves the frontend.
 
-## Cloudflare Pages
+## What is implemented
+
+- Responsive landing page, onboarding, profile editing, private photos, profile pause and the main discovery interface.
+- Supabase migrations for eligibility, privacy-limited discovery, likes, atomic mutual matches, blocks, text chat, reports and private storage.
+- Discovery returns only public ID, first initial, age and approved photo paths. A separate RPC requires an active mutual match before returning full profile details.
+- RLS is enabled on every application table. The anonymous REST smoke check and migration status are described in `docs/SECURITY.md`.
+
+## Launch status
+
+This repository is **not ready for public launch yet**. Google OAuth credentials have not been created/configured. The admin dashboard and moderation actions, account deletion, CAPTCHA/signup and activity rate limiting, and a complete authenticated-user security test suite are not implemented. Photos are currently approved by the upload flow; human moderation is not implemented. The legal pages are drafts and need the operator's support/contact details and review before public use.
+
+## Deploy to Cloudflare Pages
 
 - Framework preset: **None**
 - Build command: leave blank
-- Build output directory: `/` (repository root)
+- Build output directory: repository root (`/`)
 - Production branch: `main`
 
-`index.html` is the current landing page. Configure Google OAuth and the final production redirect URL in Supabase before enabling sign-in.
+Before enabling sign-in, complete the Supabase and Google setup in `docs/DEPLOYMENT.md`. Supabase project URL and browser-safe publishable key are in `js/config/supabase.js`; never put a service-role key or Google client secret in browser files.
 
-## Supabase project
+## Database
 
-The repository is linked to project `zdeetvdgzeeizezrinfv` in `ap-south-1`. The first migration creates a private profile foundation and has been applied. `js/config/supabase.js` contains only the public project URL and publishable key. The Google client secret and any service-role key must never be committed.
-
-Apply subsequent migrations with the Supabase CLI after reviewing them:
+The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130004` are applied to that project. To check status:
 
 ```powershell
-supabase link --project-ref zdeetvdgzeeizezrinfv
-supabase db push --remote
+supabase migration list --remote
 ```
 
-See [architecture](docs/ARCHITECTURE.md) and [deployment notes](docs/DEPLOYMENT.md) for privacy boundaries and remaining setup.
-
-## Current scope
-
-The landing page and Supabase project connection are in place. This is not yet a complete dating application: Google OAuth credentials/provider setup, eligibility and terms onboarding, discovery, private photo delivery, likes, matches, chat, reports, administration and critical direct-API security tests remain to be built.
+Read `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/DEPLOYMENT.md` before changing production settings or migrations.
