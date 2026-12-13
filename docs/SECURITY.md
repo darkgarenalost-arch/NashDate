@@ -29,10 +29,10 @@ These anonymous checks do not prove protections for an authenticated malicious m
 - The admin dashboard supports report-based photo preview/hide/restore, but has no user search, role management UI, audit-log viewer or broader analytics. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
 - Uploaded images are automatically approved until someone reports them; there is no proactive photo moderation queue.
 - Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
-- Reported-photo review and hide/restore RPCs are deployed and administrator-checked. The separate signed-photo Edge Function is present in source but still needs hosted deployment approval and an unauthenticated API check.
+- Reported-photo review and hide/restore RPCs are deployed and administrator-checked. The signed-photo Edge Function is deployed with JWT verification; its unauthenticated request and Cloudflare Pages preflight checks pass.
 - No CAPTCHA, signup/IP/device activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented. Database write limits are account-scoped.
 - Verification records are a schema placeholder. There is no selfie/liveness provider or verified badge flow.
 - No authenticated-user security tests have been run. Anonymous API results alone are not a production security sign-off.
-- Google OAuth is not configured. Auth currently has Email enabled and Google disabled; set up Google and disable Email, Phone and Anonymous providers before launch.
+- Google OAuth is not configured. Email, Phone and Anonymous sign-in are disabled; no sign-in provider is currently enabled. Configure Google and verify it is the only enabled provider before launch.
 
 Never commit a Supabase service-role key, Google OAuth client secret, access token or `.env` file. The browser publishable key is public by design and depends on RLS for protection.

@@ -4,12 +4,12 @@
 
 The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130011` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
 
-Google OAuth credentials have not been created yet. Before launching:
+Google OAuth credentials have not been created yet. Email, Phone and Anonymous sign-in are disabled in Supabase; currently no sign-in provider is enabled. Before launching:
 
 1. Create a Google OAuth client for a web application in Google Cloud Console.
 2. Add the Supabase Auth callback URL shown in the Supabase Google provider settings to the Google client's authorized redirect URIs.
 3. Enter the Google client ID and client secret directly in Supabase Auth → Providers → Google. Do not paste the secret into this repository or a chat.
-4. Enable Google and disable Email, Phone and Anonymous providers so Google is the only authentication method.
+4. Enable Google and verify Email, Phone and Anonymous providers remain disabled so Google is the only authentication method.
 5. Add localhost during development and the final Cloudflare site origin to Supabase Auth's redirect URL allowlist. Set the production Site URL after Cloudflare provides the `pages.dev` or custom-domain URL.
 6. Test a new Google sign-in, callback, onboarding, sign-out and sign-in again before opening the site to members.
 
@@ -17,7 +17,7 @@ The app checks that the Supabase session provider is `google`; the database also
 
 The `delete-account` Edge Function in `supabase/functions/delete-account/` is deployed with JWT verification enabled. Supabase supplies its secret key only inside the Edge Function runtime. The unauthenticated smoke test and `pages.dev` CORS preflight pass. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. Once Google OAuth is configured, test full deletion with a disposable Google account.
 
-The `admin-reported-photo` Edge Function is also in source and uses the same runtime secret and origin handling. It must be deployed before admin photo previews work. It verifies the administrator through a database RPC that writes an audit row before minting a 60-second signed image URL.
+The `admin-reported-photo` Edge Function is deployed with JWT verification and uses the same runtime secret and origin handling. It verifies the administrator through a database RPC that writes an audit row before minting a 60-second signed image URL. Its unauthenticated request and Cloudflare Pages preflight checks pass.
 
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 
@@ -32,4 +32,4 @@ Use the GitHub repository `darkgarenalost-arch/NashDate`. Cloudflare Pages shoul
 
 ## Before public launch
 
-The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard, deploy the audited photo-preview Edge Function, test account deletion after Google setup, add CAPTCHA/signup abuse controls, run authenticated direct-API security tests, add operator contact information and complete legal review. See `SECURITY.md` for the tested boundary and outstanding checks.
+The current build is a working foundation, not production-ready. Complete Google OAuth setup, test account deletion after Google setup, add CAPTCHA/signup abuse controls, run authenticated direct-API security tests, add operator contact information and complete legal review. See `SECURITY.md` for the tested boundary and outstanding checks.

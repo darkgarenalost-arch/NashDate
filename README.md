@@ -11,7 +11,7 @@ NashDate is a mobile-first dating platform foundation for adults who currently l
 
 ## Launch status
 
-This repository is **not ready for public launch yet**. Google OAuth credentials have not been created/configured. The admin dashboard now includes report actions and photo moderation; the signed-photo Edge Function still needs deployment. Role management and broader analytics remain incomplete. The account-deletion Edge Function is deployed and rejects unauthenticated requests; an authenticated deletion test is pending Google OAuth setup. Signup CAPTCHA, identity abuse prevention and authenticated-user security tests are also incomplete. New photos are approved by the upload flow until reported; proactive photo review is not implemented. The legal pages are drafts and need the operator's support/contact details and review before public use.
+This repository is **not ready for public launch yet**. Google OAuth credentials have not been created/configured. The admin dashboard now includes report actions and reported-photo moderation; both Edge Functions are deployed with JWT verification. Role management and broader analytics remain incomplete. Account deletion and admin-photo endpoints reject unauthenticated requests; authenticated-flow tests are pending Google OAuth setup. Signup CAPTCHA, identity abuse prevention and authenticated-user security tests are also incomplete. New photos are approved by the upload flow until reported; proactive photo review is not implemented. The legal pages are drafts and need the operator's support/contact details and review before public use.
 
 ## Deploy to Cloudflare Pages
 
