@@ -14,7 +14,7 @@
 
 ## Checks performed on the connected project
 
-`supabase migration list --remote` confirmed migrations `202612130001` through `202612130011` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs.
+`supabase migration list --remote` confirmed migrations `202612130001` through `202612130012` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review and audit functions.
 
 Repeat the anonymous API check from the repository root:
 
@@ -26,7 +26,7 @@ These anonymous checks do not prove protections for an authenticated malicious m
 
 ## Known gaps
 
-- The admin dashboard supports report-based photo preview/hide/restore, but has no user search, role management UI, audit-log viewer or broader analytics. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
+- The admin dashboard supports member search, audited account status actions, and an audit-log viewer. Broader analytics and role management UI remain absent. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
 - Uploaded images are automatically approved until someone reports them; there is no proactive photo moderation queue.
 - Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
 - Reported-photo review and hide/restore RPCs are deployed and administrator-checked. The signed-photo Edge Function is deployed with JWT verification; its unauthenticated request and Cloudflare Pages preflight checks pass.

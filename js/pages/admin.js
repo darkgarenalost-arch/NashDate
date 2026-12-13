@@ -5,6 +5,8 @@ const $ = (selector) => document.querySelector(selector);
 const status = $('#admin-status');
 const metrics = $('#admin-metrics');
 const reports = $('#admin-reports');
+const users = $('#admin-users');
+const audit = $('#admin-audit');
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function showStatus(message, error = false) {
@@ -39,8 +41,54 @@ async function loadDashboard() {
     <label>Admin note<textarea data-note maxlength="1000" rows="2" placeholder="Optional audit note"></textarea></label>
     <div class="admin-report-actions"><button class="primary-button" type="button" data-save-report>Save review</button></div>
     </article>`).join('') : '<p class="empty-state">No reports have been filed.</p>';
+  await Promise.all([loadUsers(), loadAudit()]);
   showStatus('Administrator access verified. Reported message/photo access is requested on demand and logged.');
 }
+
+async function loadUsers() {
+  const { data, error } = await supabase.rpc('admin_list_users', { p_query: $('#admin-user-query').value.trim(), p_page: 0 });
+  if (error) throw error;
+  const rows = data || [];
+  users.innerHTML = rows.length ? rows.map((user) => `<article class="admin-report" data-user="${escapeHtml(user.public_user_id)}">
+    <h3>${escapeHtml(user.first_name)} · ${escapeHtml(user.public_user_id)}</h3>
+    <p>${escapeHtml(user.account_status)}${user.is_paused ? ' · paused' : ''} · joined ${new Date(user.created_at).toLocaleDateString()}</p>
+    <label>Account status<select data-user-status><option value="suspended" ${user.account_status === 'suspended' ? 'selected' : ''}>Suspend</option><option value="banned" ${user.account_status === 'banned' ? 'selected' : ''}>Permanently ban</option><option value="active" ${user.account_status === 'active' ? 'selected' : ''}>Reinstate</option></select></label>
+    <label>Audit note<textarea data-user-note maxlength="1000" rows="2" placeholder="Reason for this account action"></textarea></label>
+    <button class="danger-button" data-save-user type="button">Save account action</button>
+  </article>`).join('') : '<p class="empty-state">No accounts match that search.</p>';
+}
+
+async function loadAudit() {
+  const { data, error } = await supabase.rpc('admin_list_audit_logs', { p_page: 0 });
+  if (error) throw error;
+  const rows = data || [];
+  audit.innerHTML = rows.length ? rows.map((row) => `<article class="audit-row"><strong>${escapeHtml(row.action.replaceAll('_', ' '))}</strong><span>${new Date(row.created_at).toLocaleString()}</span><p>Admin ${escapeHtml(row.admin_public_user_id || 'deleted account')} · target ${escapeHtml(row.target_public_user_id || 'deleted account')}</p><pre>${escapeHtml(JSON.stringify(row.details || {}))}</pre></article>`).join('') : '<p class="empty-state">No administrative actions recorded.</p>';
+}
+
+$('#admin-user-search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  loadUsers().catch((error) => showStatus(error.message || 'Could not search accounts.', true));
+});
+
+users.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-save-user]');
+  if (!button) return;
+  const card = button.closest('[data-user]');
+  button.disabled = true;
+  try {
+    const { error } = await supabase.rpc('admin_set_account_status', {
+      p_public_user_id: card.dataset.user,
+      p_account_status: card.querySelector('[data-user-status]').value,
+      p_note: card.querySelector('[data-user-note]').value
+    });
+    if (error) throw error;
+    await Promise.all([loadUsers(), loadAudit()]);
+    showStatus('Account action saved and recorded in the audit log.');
+  } catch (error) {
+    button.disabled = false;
+    showStatus(error.message || 'Account action failed.', true);
+  }
+});
 
 reports.addEventListener('click', async (event) => {
   const card = event.target.closest('[data-report]');

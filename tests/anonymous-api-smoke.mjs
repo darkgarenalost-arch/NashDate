@@ -36,7 +36,10 @@ const adminCalls = [
   ['admin_reported_message', { p_report_id: '00000000-0000-0000-0000-000000000000' }],
   ['admin_resolve_report', { p_report_id: '00000000-0000-0000-0000-000000000000', p_status: 'reviewing', p_account_action: 'none', p_note: '' }],
   ['admin_issue_photo_review', { p_report_id: '00000000-0000-0000-0000-000000000000' }],
-  ['admin_moderate_reported_photo', { p_report_id: '00000000-0000-0000-0000-000000000000', p_action: 'hide' }]
+  ['admin_moderate_reported_photo', { p_report_id: '00000000-0000-0000-0000-000000000000', p_action: 'hide' }],
+  ['admin_list_users', { p_query: '', p_page: 0 }],
+  ['admin_set_account_status', { p_public_user_id: 'NSK-0000000000', p_account_status: 'suspended', p_note: '' }],
+  ['admin_list_audit_logs', { p_page: 0 }]
 ];
 for (const [name, args] of adminCalls) {
   const rpc = await fetch(`${url}/rest/v1/rpc/${name}`, {

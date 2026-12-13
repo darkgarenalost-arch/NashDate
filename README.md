@@ -6,6 +6,7 @@ NashDate is a mobile-first dating platform foundation for adults who currently l
 
 - Responsive landing page, onboarding, profile editing, private photos with reorder/enlarged view/report actions, profile pause and discovery filters including gender.
 - Supabase migrations for eligibility, privacy-limited discovery, likes, atomic mutual matches, blocks, text chat, reports, private storage and a server-authorized moderation dashboard.
+- Admin member search, suspend/ban/reinstate actions, and an audited action log use server-side role-checked RPCs.
 - Discovery returns only public ID, first initial, age and approved photo paths. A separate RPC requires an active mutual match before returning full profile details.
 - RLS is enabled on every application table. The anonymous REST smoke check and migration status are described in `docs/SECURITY.md`.
 
@@ -24,7 +25,7 @@ Before enabling sign-in, complete the Supabase and Google setup in `docs/DEPLOYM
 
 ## Database
 
-The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130011` are applied to that project. To check status:
+The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130012` are applied to that project. To check status:
 
 ```powershell
 supabase migration list --remote
