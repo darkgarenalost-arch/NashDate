@@ -2,7 +2,7 @@
 
 ## Supabase and Google OAuth
 
-The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130015` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
+The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130016` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
 
 Google OAuth credentials have not been created yet. Email, Phone and Anonymous sign-in are disabled in Supabase; currently no sign-in provider is enabled. Before launching:
 

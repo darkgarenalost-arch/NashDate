@@ -14,7 +14,7 @@
 
 ## Checks performed on the connected project
 
-`supabase migration list --remote` confirmed migrations `202612130001` through `202612130015` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
+`supabase migration list --remote` confirmed migrations `202612130001` through `202612130016` are applied. New public profile IDs contain 80 cryptographically random bits and are backed by a unique database constraint. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, discovery/matched-profile RPCs, and the admin RPCs, including the member-review, analytics, and audit functions.
 
 Repeat the anonymous API check from the repository root:
 

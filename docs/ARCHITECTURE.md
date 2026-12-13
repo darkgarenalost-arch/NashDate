@@ -26,7 +26,7 @@ Discovery RPC output contains only the public application ID, first-name initial
 8. **Discovery and photo controls:** a gender-filtered narrow discovery RPC and database-ordered primary/reorder operations. Photo reports can be reviewed, hidden or restored by admins; reported-image access is audited and uses a short-lived signed URL function, while member photo access uses a per-request authorized proxy.
 9. **Admin member review:** privileged member search, account status changes, and audit-log reads are performed through role-checked RPCs. Suspended, banned, and deleted profiles lose admin RPC access even if a role row remains.
 
-All fifteen migrations are applied to the linked production project. Changes must be made through new reviewed migrations and pushed intentionally.
+All sixteen migrations are applied to the linked production project. New public profile IDs use 80 cryptographically random bits and a database uniqueness constraint. Changes must be made through new reviewed migrations and pushed intentionally.
 
 ## Not implemented yet
 
