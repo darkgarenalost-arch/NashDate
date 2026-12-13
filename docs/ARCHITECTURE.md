@@ -23,8 +23,9 @@ Discovery RPC output contains only the public application ID, first-name initial
 5. **Admin moderation:** server-checked dashboard counts, report listing/resolution, account status actions and audited on-demand reported-message retrieval.
 6. **Message scope:** reported message text is available only while its report is open or under review; the private admin-role helper has no client execute grant.
 7. **Activity limits:** inserts for likes, passes, messages, reports and photos use per-user rolling-window limits.
+8. **Discovery and photo controls:** a gender-filtered narrow discovery RPC and database-ordered primary/reorder operations. Photo reports can be reviewed, hidden or restored by admins; image access uses an audited RPC and a short-lived signed URL function.
 
-All seven migrations are applied to the linked production project. Changes must be made through new reviewed migrations and pushed intentionally.
+All eleven migrations are applied to the linked production project. Changes must be made through new reviewed migrations and pushed intentionally.
 
 ## Not implemented yet
 

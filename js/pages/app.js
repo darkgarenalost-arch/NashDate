@@ -5,7 +5,7 @@ import { discoverProfiles, profileDetails } from '../services/discovery-service.
 import { getLikes, getMatches, likeProfile, passProfile, blockUser, unmatch } from '../services/social-service.js';
 import { loadMessages, markRead, recentMessages, sendMessage, subscribeToMessages } from '../services/chat-service.js';
 import { submitReport } from '../services/report-service.js';
-import { removePhoto, setPrimaryPhoto, signedPhotos, uploadPhotos } from '../services/photo-service.js';
+import { removePhoto, reorderPhotos, setPrimaryPhoto, signedPhotos, uploadPhotos } from '../services/photo-service.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const appStatus = $('#app-status');
@@ -19,7 +19,7 @@ let hasMoreDiscovery = true;
 let currentPhotoIndex = 0;
 let conversationCleanup = null;
 let activeMatch = null;
-let currentFilters = { minAge: 18, maxAge: 99, profession: '', education: '', goal: '', interest: '' };
+let currentFilters = { minAge: 18, maxAge: 99, profession: '', education: '', goal: '', interest: '', gender: '' };
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -59,6 +59,7 @@ function discoveryFiltersMarkup() {
   return `<form class="filter-panel" id="discovery-filters" hidden>
     <label>Age from<input name="minAge" type="number" min="18" max="99" value="${currentFilters.minAge}"></label>
     <label>Age to<input name="maxAge" type="number" min="18" max="99" value="${currentFilters.maxAge}"></label>
+    <label>Gender<select name="gender"><option value="">Any gender</option>${['Woman','Man','Non-binary','Other'].map((x)=>`<option ${currentFilters.gender===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}</select></label>
     <label>Profession<select name="profession"><option value="">Any profession</option>${['Student','Business owner','Working professional','IT / Software','Healthcare','Education','Government employee','Freelancer','Other'].map((x)=>`<option ${currentFilters.profession===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}</select></label>
     <label>Education<select name="education"><option value="">Any education</option>${['High school','Diploma','Undergraduate','Postgraduate','Other'].map((x)=>`<option ${currentFilters.education===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}</select></label>
     <label>Intention<select name="goal"><option value="">Any intention</option>${['Casual','Long-term','Intimacy, no commitment'].map((x)=>`<option ${currentFilters.goal===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}</select></label>
@@ -74,9 +75,10 @@ async function fetchNextDiscovery(reset = false) {
   const education = currentFilters.education ? [currentFilters.education] : [];
   const goals = currentFilters.goal ? [currentFilters.goal] : [];
   const interests = currentFilters.interest ? [currentFilters.interest] : [];
+  const genders = currentFilters.gender ? [currentFilters.gender] : [];
   const page = await discoverProfiles({
     minAge: Number(currentFilters.minAge), maxAge: Number(currentFilters.maxAge),
-    professions, education, goals, interests
+    professions, education, goals, interests, genders
   }, discoveryPage);
   discovery.push(...page);
   discoveryPage += 1;
@@ -92,16 +94,18 @@ function renderDiscoveryCard(profile) {
     <div class="profile-stage"><article class="profile-card" id="active-profile-card" data-public-id="${escapeHtml(profile.public_user_id)}">
       <div class="profile-photo-wrap" id="swipe-area">
         ${photo ? `<img class="profile-photo" id="active-photo" src="${photoUrl(photo)}" alt="Profile photo" loading="eager">` : '<div class="profile-photo" aria-label="No photo available"></div>'}
+        ${photo ? '<button class="zoom-photo" id="zoom-photo" type="button" aria-label="Enlarge profile photo">⛶</button>' : ''}
         <div class="photo-overlay"></div>
         <div class="photo-topline">${(profile.photos || []).map((_, i) => `<span class="${i===0?'current':''}"></span>`).join('')}</div>
         ${profile.photos?.length > 1 ? '<button class="photo-arrow left" id="photo-prev" aria-label="Previous photo">‹</button><button class="photo-arrow right" id="photo-next" aria-label="Next photo">›</button>' : ''}
         <div class="card-bottom"><h2>${escapeHtml(profile.name_initial)} · ${Number(profile.age)}</h2><p>Nashik, Maharashtra</p></div>
-      </div><div class="card-details"><p>A photo and a first initial.<br>Details follow a mutual like.</p><button class="secondary-button" id="card-report" type="button">Report</button></div>
+      </div><div class="card-details"><p>A photo and a first initial.<br>Details follow a mutual like.</p><div class="card-report-actions"><button class="secondary-button" id="card-report-photo" type="button">Report photo</button><button class="secondary-button" id="card-report" type="button">Report profile</button></div></div>
     </article><div class="card-actions"><button class="round-action pass" id="pass-profile" type="button" aria-label="Pass">×</button><button class="round-action like" id="like-profile" type="button" aria-label="Like">♡</button></div></div>`;
 
   $('#pass-profile').addEventListener('click', () => actOnProfile('pass', profile));
   $('#like-profile').addEventListener('click', () => actOnProfile('like', profile));
   $('#card-report').addEventListener('click', () => openReport(profile.public_user_id, 'profile'));
+  $('#card-report-photo').addEventListener('click', () => openReport(profile.public_user_id, 'photo', null, profile.photo_paths?.[currentPhotoIndex]));
   const photos = profile.photos || [];
   for (const [selector, offset] of [['#photo-prev', -1], ['#photo-next', 1]]) {
     const button = $(selector);
@@ -114,6 +118,12 @@ function renderDiscoveryCard(profile) {
     });
   }
   const swipeArea = $('#swipe-area');
+  $('#zoom-photo')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    $('#photo-viewer-image').src = $('#active-photo').src;
+    $('#photo-viewer-image').alt = `Profile photo ${currentPhotoIndex + 1}`;
+    $('#photo-viewer').showModal();
+  });
   let startX = 0;
   swipeArea.addEventListener('pointerdown', (event) => { startX = event.clientX; });
   swipeArea.addEventListener('pointerup', (event) => {
@@ -134,7 +144,7 @@ async function renderDiscover() {
     filterForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const values = new FormData(event.currentTarget);
-      currentFilters = { minAge: Number(values.get('minAge') || 18), maxAge: Number(values.get('maxAge') || 99), profession: values.get('profession') || '', education: values.get('education') || '', goal: values.get('goal') || '', interest: values.get('interest') || '' };
+      currentFilters = { minAge: Number(values.get('minAge') || 18), maxAge: Number(values.get('maxAge') || 99), profession: values.get('profession') || '', education: values.get('education') || '', goal: values.get('goal') || '', interest: values.get('interest') || '', gender: values.get('gender') || '' };
       try { await fetchNextDiscovery(true); await renderDiscover(); }
       catch (error) { setStatus(errorMessage(error), 'error'); }
     });
@@ -249,6 +259,12 @@ function messageBubble(message) {
   const stamp = document.createElement('time'); stamp.dateTime = message.created_at; stamp.textContent = time;
   bubble.append(text, stamp);
   if (mine && message.read_at) { const state = document.createElement('small'); state.className = 'read-state'; state.textContent = 'Seen'; bubble.append(state); }
+  if (!mine && activeMatch?.public_user_id) {
+    const report = document.createElement('button');
+    report.type = 'button'; report.className = 'message-report'; report.textContent = 'Report message';
+    report.addEventListener('click', (event) => { event.stopPropagation(); openReport(activeMatch.public_user_id, 'message', message.id); });
+    bubble.append(report);
+  }
   return bubble;
 }
 
@@ -257,7 +273,7 @@ async function openChat(match) {
   if (conversationCleanup) conversationCleanup();
   const dialog = $('#chat-modal');
   const content = $('#chat-modal-content');
-  content.innerHTML = `<div class="chat-window"><header class="chat-title"><h2>${escapeHtml(match.first_name)}</h2><p>${escapeHtml(match.relationship_goal)} · visible after matching</p></header><button class="secondary-button" id="load-older" type="button">Load older messages</button><div class="message-list" id="message-list" aria-live="polite"></div><form class="message-compose" id="message-form"><textarea id="message-text" rows="2" maxlength="2000" placeholder="Write a message…" required></textarea><button type="submit">Send</button></form><p class="form-feedback" id="chat-feedback"></p></div>`;
+  content.innerHTML = `<div class="chat-window"><header class="chat-title"><h2>${escapeHtml(match.first_name)}</h2><p>${escapeHtml(match.relationship_goal)} · visible after matching</p><div class="settings-actions"><button class="secondary-button" id="report-conversation" type="button">Report conversation</button><button class="danger-button" id="block-conversation" type="button">Block</button><button class="danger-button" id="unmatch-conversation" type="button">Unmatch</button></div></header><button class="secondary-button" id="load-older" type="button">Load older messages</button><div class="message-list" id="message-list" aria-live="polite"></div><form class="message-compose" id="message-form"><textarea id="message-text" rows="2" maxlength="2000" placeholder="Write a message…" required></textarea><button type="submit">Send</button></form><p class="form-feedback" id="chat-feedback"></p></div>`;
   dialog.showModal();
   const list = $('#message-list');
   let offset = 0;
@@ -277,6 +293,15 @@ async function openChat(match) {
   }
   try { await appendPage(); } catch (error) { $('#chat-feedback').textContent = errorMessage(error); }
   $('#load-older').addEventListener('click', async () => { try { await appendPage(true); } catch (error) { $('#chat-feedback').textContent = errorMessage(error); } });
+  $('#report-conversation').addEventListener('click', () => openReport(match.public_user_id, 'harassment'));
+  $('#block-conversation').addEventListener('click', async () => {
+    try { await blockUser(match.public_user_id); dialog.close(); await renderChats(); setStatus('This member is blocked from discovery and messaging.', 'success'); }
+    catch (error) { $('#chat-feedback').textContent = errorMessage(error); }
+  });
+  $('#unmatch-conversation').addEventListener('click', async () => {
+    try { await unmatch(match.match_id); dialog.close(); await renderChats(); setStatus('The match and conversation are now closed.', 'success'); }
+    catch (error) { $('#chat-feedback').textContent = errorMessage(error); }
+  });
   $('#message-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const textarea = $('#message-text'); const button = event.currentTarget.querySelector('button');
@@ -336,11 +361,20 @@ async function showPhotoManager() {
   const dialog = $('#profile-modal');
   const photos = await signedPhotos(me.photo_paths || []);
   const paths = me.photo_paths || [];
-  $('#profile-modal-content').innerHTML = `<h2 class="modal-heading">Manage photos</h2><p class="modal-copy">Your primary photo is mandatory. Up to three photos are allowed.</p><div class="photo-manager">${photos.map((url, index) => `<div class="managed-photo">${`<img src="${photoUrl(url)}" alt="Photo ${index + 1}">`}<span>${index === 0 ? 'Primary' : `Photo ${index + 1}`}</span><button type="button" class="secondary-button" data-primary="${index}">Make primary</button><button type="button" class="danger-button" data-remove="${index}">Remove</button></div>`).join('')}</div>${paths.length < 3 ? '<label class="upload-box" for="add-photos"><span class="upload-icon">＋</span><span><strong>Add photos</strong><small>JPEG, PNG or WebP. Up to 10 MB each.</small></span><input id="add-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>' : '<p class="form-feedback">You have reached the three-photo limit.</p>'}<p id="photo-manager-feedback" class="form-feedback"></p>`;
+  $('#profile-modal-content').innerHTML = `<h2 class="modal-heading">Manage photos</h2><p class="modal-copy">Your primary photo is mandatory. Up to three photos are allowed.</p><div class="photo-manager">${photos.map((url, index) => `<div class="managed-photo">${`<img src="${photoUrl(url)}" alt="Photo ${index + 1}">`}<span>${index === 0 ? 'Primary' : `Photo ${index + 1}`}</span><div class="managed-photo-actions"><button type="button" class="secondary-button" data-primary="${index}">Make primary</button><button type="button" class="secondary-button" data-move="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>Move up</button><button type="button" class="secondary-button" data-move="${index}" data-direction="1" ${index === paths.length - 1 ? 'disabled' : ''}>Move down</button><button type="button" class="danger-button" data-remove="${index}">Remove</button></div></div>`).join('')}</div>${paths.length < 3 ? '<label class="upload-box" for="add-photos"><span class="upload-icon">＋</span><span><strong>Add photos</strong><small>JPEG, PNG or WebP. Up to 10 MB each.</small></span><input id="add-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>' : '<p class="form-feedback">You have reached the three-photo limit.</p>'}<p id="photo-manager-feedback" class="form-feedback"></p>`;
   dialog.showModal();
   dialog.querySelectorAll('[data-primary]').forEach((button) => button.addEventListener('click', async () => {
     try { dialog.close(); await setPrimaryPhoto(paths[Number(button.dataset.primary)]); me = await getMyProfile(); await showPhotoManager(); }
     catch (error) { $('#photo-manager-feedback').textContent = errorMessage(error); }
+  }));
+  dialog.querySelectorAll('[data-move]').forEach((button) => button.addEventListener('click', async () => {
+    const index = Number(button.dataset.move);
+    const nextIndex = index + Number(button.dataset.direction);
+    if (nextIndex < 0 || nextIndex >= paths.length) return;
+    const nextPaths = [...paths];
+    [nextPaths[index], nextPaths[nextIndex]] = [nextPaths[nextIndex], nextPaths[index]];
+    try { dialog.close(); await reorderPhotos(nextPaths); me = await getMyProfile(); await showPhotoManager(); }
+    catch (error) { setStatus(errorMessage(error), 'error'); }
   }));
   dialog.querySelectorAll('[data-remove]').forEach((button) => button.addEventListener('click', async () => {
     try { dialog.close(); await removePhoto(paths[Number(button.dataset.remove)]); me = await getMyProfile(); await showPhotoManager(); }
@@ -355,10 +389,11 @@ async function showPhotoManager() {
   });
 }
 
-function openReport(publicUserId, type, messageId = null) {
+function openReport(publicUserId, type, messageId = null, photoPath = null) {
   $('#report-target').value = publicUserId;
   $('#report-type').value = type;
   $('#report-form').dataset.messageId = messageId || '';
+  $('#report-form').dataset.photoPath = photoPath || '';
   $('#report-feedback').textContent = '';
   $('#report-modal').showModal();
 }
@@ -372,6 +407,7 @@ $('#report-form').addEventListener('submit', async (event) => {
       type: $('#report-type').value,
       reason: $('#report-reason').value,
       description: $('#report-description').value,
+      photoPath: event.currentTarget.dataset.photoPath || null,
       messageId: event.currentTarget.dataset.messageId || null
     });
     $('#report-feedback').textContent = 'Report sent to the safety review queue.';

@@ -16,3 +16,6 @@ additional_redirect_urls = ["http://127.0.0.1:8788/**"]
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.admin-reported-photo]
+verify_jwt = true

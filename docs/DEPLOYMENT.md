@@ -2,7 +2,7 @@
 
 ## Supabase and Google OAuth
 
-The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130007` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
+The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130011` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
 
 Google OAuth credentials have not been created yet. Before launching:
 
@@ -17,6 +17,8 @@ The app checks that the Supabase session provider is `google`; the database also
 
 The `delete-account` Edge Function in `supabase/functions/delete-account/` is deployed with JWT verification enabled. Supabase supplies its secret key only inside the Edge Function runtime. The unauthenticated smoke test and `pages.dev` CORS preflight pass. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. Once Google OAuth is configured, test full deletion with a disposable Google account.
 
+The `admin-reported-photo` Edge Function is also in source and uses the same runtime secret and origin handling. It must be deployed before admin photo previews work. It verifies the administrator through a database RPC that writes an audit row before minting a 60-second signed image URL.
+
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 
 ## Cloudflare Pages
@@ -30,4 +32,4 @@ Use the GitHub repository `darkgarenalost-arch/NashDate`. Cloudflare Pages shoul
 
 ## Before public launch
 
-The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard and moderation, photo review, account deletion after Edge Function deployment, CAPTCHA/signup abuse controls, authenticated direct-API security tests, operator contact information and legal review. See `SECURITY.md` for the tested boundary and outstanding checks.
+The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard, deploy the audited photo-preview Edge Function, test account deletion after Google setup, add CAPTCHA/signup abuse controls, run authenticated direct-API security tests, add operator contact information and complete legal review. See `SECURITY.md` for the tested boundary and outstanding checks.

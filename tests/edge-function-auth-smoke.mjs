@@ -13,3 +13,17 @@ if (response.status !== 401 && response.status !== 403) {
 } else {
   console.log(`PASS unauthenticated delete-account request: HTTP ${response.status}`);
 }
+const preflight = await fetch(`${url}/functions/v1/delete-account`, {
+  method: 'OPTIONS', headers: {
+    origin: 'https://nashdate.pages.dev',
+    'access-control-request-method': 'POST',
+    'access-control-request-headers': 'authorization,apikey,content-type'
+  }
+});
+const allowedOrigin = preflight.headers.get('access-control-allow-origin') === 'https://nashdate.pages.dev';
+if (preflight.status !== 200 || !allowedOrigin) {
+  console.error(`FAIL pages.dev preflight: HTTP ${preflight.status}`);
+  process.exitCode = 1;
+} else {
+  console.log('PASS Cloudflare Pages preflight: HTTP 200');
+}
