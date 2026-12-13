@@ -2,7 +2,7 @@
 
 ## Supabase and Google OAuth
 
-The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130006` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
+The repository is linked to project `zdeetvdgzeeizezrinfv` (`ap-south-1`), and migrations `202612130001`–`202612130007` are already applied. The browser configuration uses the project URL and publishable key from `js/config/supabase.js`. No service-role key belongs in this repository.
 
 Google OAuth credentials have not been created yet. Before launching:
 
@@ -14,6 +14,8 @@ Google OAuth credentials have not been created yet. Before launching:
 6. Test a new Google sign-in, callback, onboarding, sign-out and sign-in again before opening the site to members.
 
 The app checks that the Supabase session provider is `google`; the database also blocks non-Google profile activation.
+
+The `delete-account` Edge Function is ready in `supabase/functions/delete-account/`. After hosted deployment is approved, deploy with `supabase functions deploy delete-account --project-ref zdeetvdgzeeizezrinfv`. Supabase supplies its secret key only inside the Edge Function runtime. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. After deployment, run `node tests/edge-function-auth-smoke.mjs`, then test full deletion with a disposable Google account.
 
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 
@@ -28,4 +30,4 @@ Use the GitHub repository `darkgarenalost-arch/NashDate`. Cloudflare Pages shoul
 
 ## Before public launch
 
-The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard and moderation, photo review, account deletion with private object cleanup, CAPTCHA/rate limits and abuse detection, authenticated direct-API security tests, operator contact information and legal review. See `SECURITY.md` for the tested boundary and outstanding checks.
+The current build is a working foundation, not production-ready. Finish and verify admin authorization/dashboard and moderation, photo review, account deletion after Edge Function deployment, CAPTCHA/signup abuse controls, authenticated direct-API security tests, operator contact information and legal review. See `SECURITY.md` for the tested boundary and outstanding checks.

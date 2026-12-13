@@ -317,7 +317,7 @@ async function showProfileModal(profile, matched) {
 async function renderMyProfile() {
   const view = $('#view-profile');
   const photos = await signedPhotos(me.photo_paths || []);
-  view.innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your account</p><h1>Profile</h1><p>${escapeHtml(me.public_user_id)} · ${me.account_status === 'active' ? 'Active' : 'Incomplete'}</p></div></div><div class="profile-settings"><div class="settings-summary">${photos[0] ? `<img src="${photoUrl(photos[0])}" alt="Your primary profile photo">` : '<span class="avatar"></span>'}<div><h2>${escapeHtml(me.first_name)}</h2><p>${escapeHtml(me.profession)} · ${escapeHtml(me.relationship_goal)}</p><p>Your full details are shared only after a mutual match.</p></div></div><div class="settings-actions"><a class="secondary-button" href="/onboarding.html?edit=1">Edit profile</a><button class="secondary-button" id="pause-profile" type="button">${me.is_paused ? 'Resume discovery' : 'Pause discovery'}</button><button class="secondary-button" id="manage-photos" type="button">Manage photos</button><button class="danger-button" id="sign-out-profile" type="button">Sign out</button></div><div class="settings-actions"><a class="secondary-button" href="/privacy.html">Privacy policy</a><a class="secondary-button" href="/terms.html">Terms</a></div><div class="form-feedback" id="profile-feedback"></div></div>`;
+  view.innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your account</p><h1>Profile</h1><p>${escapeHtml(me.public_user_id)} · ${me.account_status === 'active' ? 'Active' : 'Incomplete'}</p></div></div><div class="profile-settings"><div class="settings-summary">${photos[0] ? `<img src="${photoUrl(photos[0])}" alt="Your primary profile photo">` : '<span class="avatar"></span>'}<div><h2>${escapeHtml(me.first_name)}</h2><p>${escapeHtml(me.profession)} · ${escapeHtml(me.relationship_goal)}</p><p>Your full details are shared only after a mutual match.</p></div></div><div class="settings-actions"><a class="secondary-button" href="/onboarding.html?edit=1">Edit profile</a><button class="secondary-button" id="pause-profile" type="button">${me.is_paused ? 'Resume discovery' : 'Pause discovery'}</button><button class="secondary-button" id="manage-photos" type="button">Manage photos</button><button class="danger-button" id="sign-out-profile" type="button">Sign out</button></div><div class="settings-actions"><a class="secondary-button" href="/privacy.html">Privacy policy</a><a class="secondary-button" href="/terms.html">Terms</a><button class="danger-button" id="delete-account" type="button">Delete account</button></div><div class="form-feedback" id="profile-feedback"></div></div>`;
   $('#pause-profile').addEventListener('click', async () => {
     const next = !me.is_paused;
     try { const { error } = await supabase.rpc('set_profile_paused', { p_paused: next }); if (error) throw error; me.is_paused = next; await renderMyProfile(); }
@@ -325,6 +325,11 @@ async function renderMyProfile() {
   });
   $('#sign-out-profile').addEventListener('click', () => signOut());
   $('#manage-photos').addEventListener('click', () => showPhotoManager());
+  $('#delete-account').addEventListener('click', () => {
+    $('#delete-account-confirm').value = '';
+    $('#delete-account-feedback').textContent = '';
+    $('#delete-account-modal').showModal();
+  });
 }
 
 async function showPhotoManager() {
@@ -374,6 +379,30 @@ $('#report-form').addEventListener('submit', async (event) => {
     setTimeout(() => $('#report-modal').close(), 900);
   } catch (error) { $('#report-feedback').textContent = errorMessage(error); $('#report-feedback').className = 'form-feedback error'; }
   finally { button.disabled = false; }
+});
+
+$('#delete-account-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const feedback = $('#delete-account-feedback');
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  if ($('#delete-account-confirm').value !== 'DELETE') {
+    feedback.textContent = 'Type DELETE exactly to confirm account removal.';
+    feedback.className = 'form-feedback error';
+    return;
+  }
+  button.disabled = true;
+  feedback.textContent = 'Removing your profile and private photos…';
+  try {
+    const { error } = await supabase.functions.invoke('delete-account');
+    if (error) throw error;
+    if (conversationCleanup) conversationCleanup();
+    await supabase.auth.signOut();
+    window.location.assign('/?account=deleted');
+  } catch (error) {
+    feedback.textContent = error.message || 'Account deletion could not be completed. Please retry.';
+    feedback.className = 'form-feedback error';
+    button.disabled = false;
+  }
 });
 
 async function signOut() {

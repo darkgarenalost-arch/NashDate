@@ -11,7 +11,7 @@ NashDate is a mobile-first dating platform foundation for adults who currently l
 
 ## Launch status
 
-This repository is **not ready for public launch yet**. Google OAuth credentials have not been created/configured. The admin dashboard currently handles reports, suspension/ban and audited reported-message review, but photo moderation, photo takedown, role management and broader analytics remain incomplete. Account deletion, CAPTCHA/signup and activity rate limiting, and authenticated-user security tests are also not implemented. Photos are currently approved by the upload flow; human moderation is not implemented. The legal pages are drafts and need the operator's support/contact details and review before public use.
+This repository is **not ready for public launch yet**. Google OAuth credentials have not been created/configured. The admin dashboard currently handles reports, suspension/ban and audited reported-message review, but photo moderation, photo takedown, role management and broader analytics remain incomplete. Account deletion code is present but its Edge Function deployment is pending approval and authenticated deletion testing. Signup CAPTCHA, identity abuse prevention and authenticated-user security tests are also incomplete. Photos are currently approved by the upload flow; human moderation is not implemented. The legal pages are drafts and need the operator's support/contact details and review before public use.
 
 ## Deploy to Cloudflare Pages
 
@@ -24,7 +24,7 @@ Before enabling sign-in, complete the Supabase and Google setup in `docs/DEPLOYM
 
 ## Database
 
-The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130006` are applied to that project. To check status:
+The repository is linked to Supabase project `zdeetvdgzeeizezrinfv` in `ap-south-1`. Migrations `202612130001` through `202612130007` are applied to that project. To check status:
 
 ```powershell
 supabase migration list --remote

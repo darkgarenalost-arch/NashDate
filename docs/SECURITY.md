@@ -10,10 +10,11 @@
 - RLS is enabled for profiles, photos, likes, passes, matches, blocks, messages, reports, verification records, admin roles and audit logs.
 - A trigger prevents profile activation unless the caller is Google-authenticated and has an approved primary photo.
 - Admin RPCs check `admin_roles` on every call. Report decisions and account actions create audit rows. Reported message text is returned only for an open/reviewing report, on demand, with a read audit entry.
+- Database triggers cap likes at 100/hour, passes at 200/hour, messages at 30/minute, reports at 10/day and uploaded-photo attempts at 10/day, per account.
 
 ## Checks performed on the connected project
 
-`supabase migration list --remote` confirmed migrations `202612130001` through `202612130006` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, `get_discovery_profiles`, and the admin RPCs.
+`supabase migration list --remote` confirmed migrations `202612130001` through `202612130007` are applied. A read-only catalog query confirmed RLS is enabled on each application table listed above. Direct unauthenticated Supabase REST requests using the public publishable key returned HTTP 401 for those tables, `get_discovery_profiles`, and the admin RPCs.
 
 Repeat the anonymous API check from the repository root:
 
@@ -27,9 +28,9 @@ These anonymous checks do not prove protections for an authenticated malicious m
 
 - The admin dashboard and report/account actions exist, but there is no photo review/takedown, role management UI, audit-log viewer or broader analytics. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
 - Uploaded images are automatically marked approved; there is no photo moderation queue or review action.
-- No CAPTCHA, signup/activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented.
+- Account deletion code removes storage objects and Auth/profile data. Its Edge Function deployment is pending explicit confirmation, and the authenticated deletion path has not been integration-tested.
+- No CAPTCHA, signup/IP/device activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented. Database write limits are account-scoped.
 - Verification records are a schema placeholder. There is no selfie/liveness provider or verified badge flow.
-- Account deletion and storage cleanup are not implemented.
 - No authenticated-user security tests have been run. Anonymous API results alone are not a production security sign-off.
 - Google OAuth is not configured. Auth currently has Email enabled and Google disabled; set up Google and disable Email, Phone and Anonymous providers before launch.
 
