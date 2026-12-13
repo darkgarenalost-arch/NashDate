@@ -28,7 +28,7 @@ These anonymous checks do not prove protections for an authenticated malicious m
 
 - The admin dashboard and report/account actions exist, but there is no photo review/takedown, role management UI, audit-log viewer or broader analytics. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
 - Uploaded images are automatically marked approved; there is no photo moderation queue or review action.
-- Account deletion code removes storage objects and Auth/profile data. Its Edge Function deployment is pending explicit confirmation, and the authenticated deletion path has not been integration-tested.
+- Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
 - No CAPTCHA, signup/IP/device activity rate limiting, duplicate-image/repeated-profile detection, or banned-identity prevention is implemented. Database write limits are account-scoped.
 - Verification records are a schema placeholder. There is no selfie/liveness provider or verified badge flow.
 - No authenticated-user security tests have been run. Anonymous API results alone are not a production security sign-off.

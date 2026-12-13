@@ -8,7 +8,7 @@
 - Profile photos live in a private Storage bucket. The database reserves photo slots under a profile lock, caps active photos at three, and issues five-minute signed delivery links only to eligible, unblocked members. Previously issued links remain usable until their short expiry; an actual moderation workflow remains unimplemented.
 - Supabase Realtime carries message events. Database access is scoped to active match participants, and message writes/reads use constrained RPCs.
 - Insert triggers enforce per-account rolling limits for likes, passes, messages, reports and photo uploads. Supabase Auth signup limits and CAPTCHA still need configuration.
-- Account deletion is implemented as a Google-only Edge Function in source. It removes private photos, anonymizes the profile, then deletes the Auth identity so dependent application rows cascade. Deployment is pending explicit project confirmation, and authenticated deletion still needs an integration test.
+- Account deletion is deployed as a Google-only Edge Function. It removes private photos, anonymizes the profile, then deletes the Auth identity so dependent application rows cascade. Its JWT gate and Cloudflare Pages CORS preflight passed; authenticated deletion still needs an integration test.
 
 ## Privacy boundary
 

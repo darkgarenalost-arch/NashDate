@@ -15,7 +15,7 @@ Google OAuth credentials have not been created yet. Before launching:
 
 The app checks that the Supabase session provider is `google`; the database also blocks non-Google profile activation.
 
-The `delete-account` Edge Function is ready in `supabase/functions/delete-account/`. After hosted deployment is approved, deploy with `supabase functions deploy delete-account --project-ref zdeetvdgzeeizezrinfv`. Supabase supplies its secret key only inside the Edge Function runtime. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. After deployment, run `node tests/edge-function-auth-smoke.mjs`, then test full deletion with a disposable Google account.
+The `delete-account` Edge Function in `supabase/functions/delete-account/` is deployed with JWT verification enabled. Supabase supplies its secret key only inside the Edge Function runtime. The unauthenticated smoke test and `pages.dev` CORS preflight pass. If you use a custom domain, configure the `ALLOWED_ORIGINS` function secret with its exact origin. Once Google OAuth is configured, test full deletion with a disposable Google account.
 
 After OAuth is active, assign the first operator role using the owner-only instructions in `ADMIN.md`. Then test access to `/admin/` with an unprivileged account and the administrator account.
 
