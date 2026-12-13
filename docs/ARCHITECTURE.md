@@ -18,9 +18,11 @@ Discovery RPC output contains only the public application ID, first-name initial
 2. **Photos and social features:** private photo metadata and bucket, transactional photo reservation, narrow discovery/matched RPCs, likes/passes, unique mutual matches, blocks, messages, reports and verification metadata. The verification table is a future integration point; no provider or review UI is wired.
 3. **Primary photo activation:** profile activation requires an approved primary photo.
 4. **Google identity gate:** profile activation additionally requires the authenticated Google provider; pending photo reservations can be cancelled after upload failure.
+5. **Admin moderation:** server-checked dashboard counts, report listing/resolution, account status actions and audited on-demand reported-message retrieval.
+6. **Message scope:** reported message text is available only while its report is open or under review; the private admin-role helper has no client execute grant.
 
-All four migrations are applied to the linked production project. Changes must be made through new reviewed migrations and pushed intentionally.
+All six migrations are applied to the linked production project. Changes must be made through new reviewed migrations and pushed intentionally.
 
 ## Not implemented yet
 
-There is no admin dashboard or moderation console, report-resolution/admin RPC, photo review workflow, account deletion/anonymization, CAPTCHA, signup/activity rate limiting, banned-identity prevention, or complete test suite using authenticated test accounts. Do not treat the site as production-ready until those controls and launch configuration are completed and verified.
+An initial admin dashboard supports report resolution, account suspension/ban/reinstatement and audited on-demand access to reported message text. Photo review/takedown, role management UI, audit-log viewer, account deletion/anonymization, CAPTCHA, signup/activity rate limiting, banned-identity prevention, and a complete test suite using authenticated test accounts remain unimplemented. Do not treat the site as production-ready until those controls and launch configuration are completed and verified.

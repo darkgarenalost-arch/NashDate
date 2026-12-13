@@ -24,4 +24,17 @@ const response = await fetch(`${url}/rest/v1/rpc/get_discovery_profiles`, {
 const denied = response.status === 401 || response.status === 403;
 console.log(`${denied ? 'PASS' : 'FAIL'} anonymous discovery RPC: HTTP ${response.status}`);
 failed ||= !denied;
+const adminCalls = [
+  ['admin_overview', {}], ['admin_list_reports', {}],
+  ['admin_reported_message', { p_report_id: '00000000-0000-0000-0000-000000000000' }],
+  ['admin_resolve_report', { p_report_id: '00000000-0000-0000-0000-000000000000', p_status: 'reviewing', p_account_action: 'none', p_note: '' }]
+];
+for (const [name, args] of adminCalls) {
+  const rpc = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify(args)
+  });
+  const denied = rpc.status === 401 || rpc.status === 403;
+  console.log(`${denied ? 'PASS' : 'FAIL'} anonymous ${name} RPC: HTTP ${rpc.status}`);
+  failed ||= !denied;
+}
 if (failed) process.exitCode = 1;
