@@ -29,7 +29,9 @@ function setStatus(message = '', type = '') {
   appStatus.className = `app-status ${type}`.trim();
 }
 function errorMessage(error) {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error.message === 'string' && error.message.trim()) return error.message;
+  return 'Something went wrong. Please try again.';
 }
 function noResults(title, message, icon = '✳') {
   return `<div class="empty-state"><div class="empty-icon">${icon}</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></div>`;
@@ -305,7 +307,11 @@ async function openChat(match) {
       data.forEach((message) => renderChatMessage(list, message, { scroll: false }));
       list.scrollTop = list.scrollHeight;
     }
-    await markRead(match.match_id);
+    // Reading history must not make the conversation appear unavailable if a
+    // read receipt is temporarily rejected; message loading is still successful.
+    try { await markRead(match.match_id); } catch (error) {
+      console.warn('Chat read receipt update failed', error?.code || error?.message || 'unknown error');
+    }
   }
   try { await appendPage(); } catch (error) { $('#chat-feedback').textContent = errorMessage(error); }
   $('#load-older').addEventListener('click', async () => { try { await appendPage(true); } catch (error) { $('#chat-feedback').textContent = errorMessage(error); } });
@@ -361,7 +367,11 @@ async function openChat(match) {
         }
       }
       if (hasNewMessage) list.scrollTop = list.scrollHeight;
-      if (hasIncoming) await markRead(match.match_id);
+      if (hasIncoming) {
+        try { await markRead(match.match_id); } catch (error) {
+          console.warn('Chat read receipt update failed', error?.code || error?.message || 'unknown error');
+        }
+      }
     } catch (error) {
       $('#chat-feedback').textContent = errorMessage(error);
     } finally {
