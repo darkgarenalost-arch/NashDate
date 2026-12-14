@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase.js';
 import { getMyProfile } from '../services/profile-service.js';
 import { discoverProfiles, profileDetails } from '../services/discovery-service.js';
 import { getLikes, getMatches, likeProfile, passProfile, blockUser, unmatch } from '../services/social-service.js';
-import { loadMessages, markRead, recentMessages, sendMessage, subscribeToMessages } from '../services/chat-service.js';
+import { loadMessage, loadMessages, markRead, recentMessages, sendMessage, subscribeToMessages } from '../services/chat-service.js';
 import { submitReport } from '../services/report-service.js';
 import { removePhoto, reorderPhotos, setPrimaryPhoto, authorizedPhotos, uploadPhotos } from '../services/photo-service.js';
 
@@ -89,7 +89,7 @@ function renderDiscoveryCard(profile) {
   currentPhotoIndex = 0;
   const view = $('#view-discover');
   const photo = profile.photos?.[0];
-  view.innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your Nashik, your pace</p><h1>Discover</h1><p>Only an initial, age and photos appear before a match.</p></div><button class="filter-button" id="toggle-filters" type="button">☷ Filters</button></div>
+  view.innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your Nashik, your pace</p><h1>Discover</h1><p>See an initial, age, relationship intention and photos. Other profile details follow a mutual match.</p></div><button class="filter-button" id="toggle-filters" type="button">☷ Filters</button></div>
     ${discoveryFiltersMarkup()}
     <div class="profile-stage"><article class="profile-card" id="active-profile-card" data-public-id="${escapeHtml(profile.public_user_id)}">
       <div class="profile-photo-wrap" id="swipe-area">
@@ -98,8 +98,8 @@ function renderDiscoveryCard(profile) {
         <div class="photo-overlay"></div>
         <div class="photo-topline">${(profile.photos || []).map((_, i) => `<span class="${i===0?'current':''}"></span>`).join('')}</div>
         ${profile.photos?.length > 1 ? '<button class="photo-arrow left" id="photo-prev" aria-label="Previous photo">‹</button><button class="photo-arrow right" id="photo-next" aria-label="Next photo">›</button>' : ''}
-        <div class="card-bottom"><h2>${escapeHtml(profile.name_initial)} · ${Number(profile.age)}</h2><p>Nashik, Maharashtra</p></div>
-      </div><div class="card-details"><p>A photo and a first initial.<br>Details follow a mutual like.</p><div class="card-report-actions"><button class="secondary-button" id="card-report-photo" type="button">Report photo</button><button class="secondary-button" id="card-report" type="button">Report profile</button></div></div>
+        <div class="card-bottom"><h2>${escapeHtml(profile.name_initial)} · ${Number(profile.age)}</h2><p>${escapeHtml(profile.relationship_goal)}</p></div>
+      </div><div class="card-details"><p>Relationship intention<br><strong>${escapeHtml(profile.relationship_goal)}</strong><br>Other details follow a mutual match.</p><div class="card-report-actions"><button class="secondary-button" id="card-report-photo" type="button">Report photo</button><button class="secondary-button" id="card-report" type="button">Report profile</button></div></div>
     </article><div class="card-actions"><button class="round-action pass" id="pass-profile" type="button" aria-label="Pass">×</button><button class="round-action like" id="like-profile" type="button" aria-label="Like">♡</button></div></div>`;
 
   $('#pass-profile').addEventListener('click', () => actOnProfile('pass', profile));
@@ -255,6 +255,7 @@ function messageBubble(message) {
   const bubble = document.createElement('div');
   bubble.className = `message-bubble${mine ? ' mine' : ''}`;
   bubble.dataset.messageId = message.id;
+  bubble.dataset.readAt = message.read_at || '';
   const text = document.createElement('span'); text.textContent = message.message_text;
   const stamp = document.createElement('time'); stamp.dateTime = message.created_at; stamp.textContent = time;
   bubble.append(text, stamp);
@@ -266,6 +267,19 @@ function messageBubble(message) {
     bubble.append(report);
   }
   return bubble;
+}
+
+function renderChatMessage(list, message, { prepend = false, scroll = true } = {}) {
+  const existing = list.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`);
+  const bubble = messageBubble(message);
+  if (existing) {
+    if ((existing.dataset.readAt || '') !== (message.read_at || '')) existing.replaceWith(bubble);
+    return false;
+  }
+  $('.chat-empty', list)?.remove();
+  if (prepend) list.prepend(bubble); else list.append(bubble);
+  if (scroll && !prepend) list.scrollTop = list.scrollHeight;
+  return true;
 }
 
 async function openChat(match) {
@@ -283,10 +297,10 @@ async function openChat(match) {
     if (!data.length && !prepend) list.innerHTML = '<p class="chat-empty">Say hello and start the conversation.</p>';
     if (prepend) {
       const previousHeight = list.scrollHeight;
-      data.forEach((message) => list.prepend(messageBubble(message)));
+      data.forEach((message) => renderChatMessage(list, message, { prepend: true, scroll: false }));
       list.scrollTop += list.scrollHeight - previousHeight;
     } else {
-      data.forEach((message) => list.append(messageBubble(message)));
+      data.forEach((message) => renderChatMessage(list, message, { scroll: false }));
       list.scrollTop = list.scrollHeight;
     }
     await markRead(match.match_id);
@@ -307,22 +321,57 @@ async function openChat(match) {
     const textarea = $('#message-text'); const button = event.currentTarget.querySelector('button');
     const value = textarea.value.trim(); if (!value) return;
     button.disabled = true; $('#chat-feedback').textContent = '';
-    try { await sendMessage(match.match_id, value); textarea.value = ''; }
+    try {
+      const messageId = await sendMessage(match.match_id, value);
+      let sent = {
+        id: messageId, public_match_id: match.match_id,
+        sender_public_user_id: me.public_user_id, message_text: value,
+        created_at: new Date().toISOString(), read_at: null
+      };
+      try { sent = await loadMessage(messageId); } catch { /* The successful RPC response is enough to show the sent message. */ }
+      renderChatMessage(list, sent);
+      textarea.value = '';
+    }
     catch (error) { $('#chat-feedback').textContent = errorMessage(error); }
     finally { button.disabled = false; textarea.focus(); }
   });
   conversationCleanup = subscribeToMessages(match.match_id, async (event) => {
     if (event.eventType === 'INSERT') {
-      const bubble = messageBubble(event.new);
-      if (!$('.chat-empty', list)) list.replaceChildren();
-      list.append(bubble); list.scrollTop = list.scrollHeight;
+      renderChatMessage(list, event.new);
       if (event.new.sender_public_user_id !== me.public_user_id) await markRead(match.match_id);
     } else if (event.eventType === 'UPDATE') {
-      const existing = list.querySelector(`[data-message-id="${CSS.escape(event.new.id)}"]`);
-      if (existing) existing.replaceWith(messageBubble(event.new));
+      renderChatMessage(list, event.new, { scroll: false });
     }
   });
-  dialog.addEventListener('close', () => { if (conversationCleanup) conversationCleanup(); conversationCleanup = null; activeMatch = null; }, { once: true });
+  let polling = false;
+  const pollTimer = window.setInterval(async () => {
+    if (polling || !dialog.open) return;
+    polling = true;
+    try {
+      const latest = await loadMessages(match.match_id, 0, 40);
+      let hasIncoming = false;
+      let hasNewMessage = false;
+      for (const message of latest) {
+        const isNew = renderChatMessage(list, message, { scroll: false });
+        if (isNew) {
+          hasNewMessage = true;
+          if (message.sender_public_user_id !== me.public_user_id) hasIncoming = true;
+        }
+      }
+      if (hasNewMessage) list.scrollTop = list.scrollHeight;
+      if (hasIncoming) await markRead(match.match_id);
+    } catch (error) {
+      $('#chat-feedback').textContent = errorMessage(error);
+    } finally {
+      polling = false;
+    }
+  }, 4000);
+  dialog.addEventListener('close', () => {
+    window.clearInterval(pollTimer);
+    if (conversationCleanup) conversationCleanup();
+    conversationCleanup = null;
+    activeMatch = null;
+  }, { once: true });
 }
 
 async function showProfileModal(profile, matched) {

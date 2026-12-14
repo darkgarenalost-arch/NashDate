@@ -3,7 +3,7 @@
 ## Implemented controls
 
 - Public profile IDs are separate from internal auth UUIDs. Profile tables are RLS-protected and directly readable only by their owner.
-- Discovery returns only a first initial, age and photo paths. Full profile detail requires an active mutual match and no block.
+- Discovery returns only a first initial, age, relationship intention and approved photo paths. Other full profile details require an active mutual match and no block.
 - Social tables deny direct client writes. Likes and matching run in transactional RPCs; match pairs are unique.
 - Messages can be selected only by active match participants and can be inserted/read through match-checked RPCs. Blocks close active matches and prevent later discovery or messaging.
 - The `profile-photos` bucket is private, has an image/WebP allowlist and size cap, and uses storage policies for upload, authorized reads, and removal. Member delivery uses the deployed `profile-photo` Edge proxy to recheck Storage policies on each fetch and return no-store responses. Authenticated image reads need integration testing after Google OAuth is configured.

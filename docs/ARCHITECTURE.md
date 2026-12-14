@@ -6,13 +6,13 @@
 - Supabase Auth is intended to use Google OAuth with PKCE. The frontend contains only the project URL and publishable key. The Google provider still needs owner credentials and setup.
 - PostgreSQL is the source of truth. RLS is enabled on every application table. Sensitive profile data is not directly selectable by members; discovery and matched-profile views use separate RPCs.
 - Profile photos live in a private Storage bucket. The database reserves photo slots under a profile lock and caps active photos at three. The deployed member-photo proxy forwards the user's JWT to Storage so RLS can recheck eligibility, moderation state, ownership, and block relationships for each fetch. The frontend uses the proxy, which returns no-store responses; authenticated image reads still need verification after Google OAuth is configured.
-- Supabase Realtime carries message events. Database access is scoped to active match participants, and message writes/reads use constrained RPCs.
+- Supabase Realtime carries message events, with periodic message refresh as a fallback when a browser misses an event. Database access is scoped to active match participants, and message writes/reads use constrained RPCs.
 - Insert triggers enforce per-account rolling limits for likes, passes, messages, reports and photo uploads. Supabase Auth signup limits and CAPTCHA still need configuration.
 - Account deletion is deployed as a Google-only Edge Function. It removes private photos, anonymizes the profile, then deletes the Auth identity so dependent application rows cascade. Its JWT gate and Cloudflare Pages CORS preflight passed; authenticated deletion still needs an integration test.
 
 ## Privacy boundary
 
-Discovery RPC output contains only the public application ID, first-name initial, age and authorized photo paths. Full name, profession, education, bio, interests and relationship intention come from a separate RPC that checks an active mutual match and block status. Direct table reads use RLS and explicit grants. Anonymous REST requests to profile/social tables and the discovery RPC were checked against the connected project and returned HTTP 401.
+Discovery RPC output contains only the public application ID, first-name initial, age, relationship intention and authorized photo paths. Full name, profession, education, bio and interests come from a separate RPC that checks an active mutual match and block status. Direct table reads use RLS and explicit grants. Anonymous REST requests to profile/social tables and the discovery RPC were checked against the connected project and returned HTTP 401.
 
 ## Applied migrations
 
@@ -26,7 +26,7 @@ Discovery RPC output contains only the public application ID, first-name initial
 8. **Discovery and photo controls:** a gender-filtered narrow discovery RPC and database-ordered primary/reorder operations. Photo reports can be reviewed, hidden or restored by admins; reported-image access is audited and uses a short-lived signed URL function, while member photo access uses a per-request authorized proxy.
 9. **Admin member review:** privileged member search, account status changes, suspicious-account signals, and audit-log reads are performed through role-checked RPCs. Suspicious-account signals are advisory and do not trigger automatic restrictions. Suspended, banned, and deleted profiles lose admin RPC access even if a role row remains.
 
-All seventeen migrations are applied to the linked production project. New public profile IDs use 80 cryptographically random bits and a database uniqueness constraint. Pausing hides users from new discovery but leaves their active mutual matches and chats usable; suspended/banned accounts cannot read matched profiles or messages. Changes must be made through new reviewed migrations and pushed intentionally.
+All twenty migrations are applied to the linked production project. New public profile IDs use 80 cryptographically random bits and a database uniqueness constraint. Pausing hides users from new discovery but leaves their active mutual matches and chats usable; suspended/banned accounts cannot read matched profiles or messages. Changes must be made through new reviewed migrations and pushed intentionally.
 
 ## Not implemented yet
 

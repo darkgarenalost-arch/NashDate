@@ -8,7 +8,7 @@ NashDate is a mobile-first dating platform foundation for adults who currently l
 - Supabase migrations for eligibility, privacy-limited discovery, likes, atomic mutual matches, blocks, text chat, reports, private storage and a server-authorized moderation dashboard.
 - Admin member search, suspend/ban/reinstate actions, and an audited action log use server-side role-checked RPCs.
 - The deployed member-photo proxy rechecks Storage policies on each fetch; the frontend uses it for private, no-store photo delivery.
-- Discovery returns only public ID, first initial, age and approved photo paths. A separate RPC requires an active mutual match before returning full profile details.
+- Discovery returns only public ID, first initial, age, relationship intention and approved photo paths. A separate RPC requires an active mutual match before returning other private profile details.
 - RLS is enabled on every application table. The anonymous REST smoke check and migration status are described in `docs/SECURITY.md`.
 
 ## Launch status

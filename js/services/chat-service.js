@@ -10,9 +10,19 @@ export async function loadMessages(matchId, offset = 0, pageSize = 40) {
   return (data || []).reverse();
 }
 
-export async function sendMessage(matchId, message) {
-  const { error } = await supabase.rpc('send_message', { p_match_id: matchId, p_message: message });
+export async function loadMessage(messageId) {
+  const { data, error } = await supabase.from('messages')
+    .select('id,public_match_id,sender_public_user_id,message_text,created_at,read_at')
+    .eq('id', messageId)
+    .single();
   if (error) throw error;
+  return data;
+}
+
+export async function sendMessage(matchId, message) {
+  const { data, error } = await supabase.rpc('send_message', { p_match_id: matchId, p_message: message });
+  if (error) throw error;
+  return data;
 }
 
 export async function markRead(matchId) {
