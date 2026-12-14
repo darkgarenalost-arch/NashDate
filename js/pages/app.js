@@ -97,6 +97,7 @@ function renderDiscoveryCard(profile) {
         ${photo ? '<button class="zoom-photo" id="zoom-photo" type="button" aria-label="Enlarge profile photo">⛶</button>' : ''}
         <div class="photo-overlay"></div>
         <div class="photo-topline">${(profile.photos || []).map((_, i) => `<span class="${i===0?'current':''}"></span>`).join('')}</div>
+        ${photo ? `<span class="photo-counter" id="photo-counter">1/${profile.photos.length}</span>` : ''}
         ${profile.photos?.length > 1 ? '<button class="photo-arrow left" id="photo-prev" aria-label="Previous photo">‹</button><button class="photo-arrow right" id="photo-next" aria-label="Next photo">›</button>' : ''}
         <div class="card-bottom"><h2>${escapeHtml(profile.name_initial)} · ${Number(profile.age)}</h2><p>${escapeHtml(profile.relationship_goal)}</p></div>
       </div><div class="card-details"><p>Relationship intention<br><strong>${escapeHtml(profile.relationship_goal)}</strong><br>Other details follow a mutual match.</p><div class="card-report-actions"><button class="secondary-button" id="card-report-photo" type="button">Report photo</button><button class="secondary-button" id="card-report" type="button">Report profile</button></div></div>
@@ -114,6 +115,7 @@ function renderDiscoveryCard(profile) {
       currentPhotoIndex = (currentPhotoIndex + offset + photos.length) % photos.length;
       $('#active-photo').src = photos[currentPhotoIndex];
       $('#active-photo').alt = `Profile photo ${currentPhotoIndex + 1}`;
+      $('#photo-counter').textContent = `${currentPhotoIndex + 1}/${photos.length}`;
       document.querySelectorAll('.photo-topline span').forEach((item, index) => item.classList.toggle('current', index === currentPhotoIndex));
     });
   }
