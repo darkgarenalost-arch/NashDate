@@ -731,3 +731,159 @@ select option { background: #130b19; color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Keep the photo manager independent from the generic dialog layout. */
+#profile-modal:has(.photo-manager) {
+  width: min(820px, calc(100% - 28px));
+  max-height: min(88dvh, 820px);
+  padding: 26px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#profile-modal:has(.photo-manager) .modal-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  float: none;
+}
+#profile-modal:has(.photo-manager) #profile-modal-content {
+  min-width: 0;
+}
+#profile-modal:has(.photo-manager) .modal-heading {
+  margin: 3px 44px 8px 0;
+  line-height: 1.2;
+}
+#profile-modal:has(.photo-manager) .modal-copy {
+  max-width: 58ch;
+  margin: 0 0 20px;
+}
+.photo-manager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin: 0 0 18px;
+}
+.managed-photo {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 10px;
+  background: linear-gradient(145deg, #24142e, #160d1e);
+  border-color: #59325f;
+  border-radius: 17px;
+}
+.managed-photo > img {
+  display: block;
+  width: 100%;
+  height: clamp(170px, 26vw, 245px);
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid #ff3f8e48;
+  border-radius: 11px;
+  background: #0e0813;
+}
+.managed-photo > span {
+  min-width: 0;
+  color: #ffe0ec;
+  font-size: 12px;
+  font-weight: 700;
+}
+.managed-photo-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  justify-content: stretch;
+}
+.managed-photo-actions button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 8px !important;
+  border-radius: 10px;
+  font-size: 10px !important;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.managed-photo-actions button:last-child:nth-child(4) {
+  grid-column: 1 / -1;
+}
+#profile-modal:has(.photo-manager) .upload-box {
+  width: 100%;
+  min-width: 0;
+  margin-top: 2px;
+}
+#profile-modal:has(.photo-manager) .form-feedback {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  #profile-modal:has(.photo-manager) {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  #profile-modal:has(.photo-manager) .modal-close {
+    top: 12px;
+    right: 12px;
+  }
+  #profile-modal:has(.photo-manager) .modal-heading {
+    margin-right: 40px;
+    font-size: 22px;
+  }
+  #profile-modal:has(.photo-manager) .modal-copy {
+    margin-bottom: 15px;
+    font-size: 12px;
+  }
+  .photo-manager {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .managed-photo {
+    grid-template-columns: minmax(82px, 30%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 12px;
+    row-gap: 8px;
+    padding: 9px;
+    border-radius: 15px;
+  }
+  .managed-photo > img {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: 150px;
+  }
+  .managed-photo > span {
+    grid-column: 2;
+    align-self: end;
+  }
+  .managed-photo-actions {
+    grid-column: 2;
+    align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .managed-photo-actions button {
+    min-height: 34px;
+    text-align: center;
+  }
+  .managed-photo-actions button:last-child:nth-child(4) {
+    grid-column: auto;
+  }
+  #profile-modal:has(.photo-manager) .upload-box {
+    min-height: 76px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .managed-photo {
+    grid-template-columns: 76px minmax(0, 1fr);
+    column-gap: 9px;
+  }
+  .managed-photo > img { height: 140px; }
+  .managed-photo-actions button { font-size: 9px !important; }
+}
