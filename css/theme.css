@@ -466,7 +466,11 @@ select option { background: #130b19; color: #fff; }
   border-radius: 23px;
   color: #c7b9cc;
 }
-.card-grid > .empty-state { grid-column: 1 / -1; justify-self: center; }
+.card-grid > .empty-state {
+  grid-column: 1 / -1 !important;
+  justify-self: center;
+  width: 100%;
+}
 .empty-icon { color: #ff5b9d; text-shadow: 0 0 24px #ff3f8e55; }
 .empty-state h2 { color: #fff; font: 700 24px var(--sans); }
 .empty-state p { color: #c7b9cc; font-size: 13px; }
