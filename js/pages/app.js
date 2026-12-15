@@ -2,7 +2,7 @@ import { currentGoogleSession } from '../auth/session.js';
 import { supabase } from '../config/supabase.js';
 import { getMyProfile } from '../services/profile-service.js';
 import { discoverProfiles, profileDetails } from '../services/discovery-service.js';
-import { getLikes, getMatches, likeProfile, passProfile, blockUser, unmatch } from '../services/social-service.js';
+import { getLikes, getMatches, likeProfile, passProfile, undoLastPass, blockUser, unmatch } from '../services/social-service.js';
 import { loadMessage, loadMessages, markRead, recentMessages, sendMessage, subscribeToMessages } from '../services/chat-service.js';
 import { submitReport } from '../services/report-service.js';
 import { removePhoto, reorderPhotos, setPrimaryPhoto, authorizedPhotos, uploadPhotos } from '../services/photo-service.js';
@@ -17,6 +17,7 @@ let discovery = [];
 let discoveryPage = 0;
 let hasMoreDiscovery = true;
 let currentPhotoIndex = 0;
+let canUndoPass = false;
 let conversationCleanup = null;
 let activeMatch = null;
 let currentFilters = { minAge: 18, maxAge: 99, profession: '', education: '', goal: '', interest: '', gender: '' };
@@ -103,10 +104,11 @@ function renderDiscoveryCard(profile) {
         ${profile.photos?.length > 1 ? '<button class="photo-arrow left" id="photo-prev" aria-label="Previous photo">‹</button><button class="photo-arrow right" id="photo-next" aria-label="Next photo">›</button>' : ''}
         <div class="card-bottom"><h2>${escapeHtml(profile.name_initial)} · ${Number(profile.age)}</h2><p>${escapeHtml(profile.relationship_goal)}</p></div>
       </div><div class="card-details"><p>Relationship intention<br><strong>${escapeHtml(profile.relationship_goal)}</strong><br>Other details follow a mutual match.</p><div class="card-report-actions"><button class="secondary-button" id="card-report-photo" type="button">Report photo</button><button class="secondary-button" id="card-report" type="button">Report profile</button></div></div>
-    </article><div class="card-actions"><button class="round-action pass" id="pass-profile" type="button" aria-label="Pass">×</button><button class="round-action like" id="like-profile" type="button" aria-label="Like">♡</button></div></div>`;
+    </article><div class="card-actions"><button class="round-action pass" id="pass-profile" type="button" aria-label="Pass">×</button><button class="round-action like" id="like-profile" type="button" aria-label="Like">♡</button></div>${canUndoPass ? '<button class="undo-pass-button" id="undo-pass" type="button">↶ Undo last pass</button>' : ''}</div>`;
 
   $('#pass-profile').addEventListener('click', () => actOnProfile('pass', profile));
   $('#like-profile').addEventListener('click', () => actOnProfile('like', profile));
+  $('#undo-pass')?.addEventListener('click', undoPassAction);
   $('#card-report').addEventListener('click', () => openReport(profile.public_user_id, 'profile'));
   $('#card-report-photo').addEventListener('click', () => openReport(profile.public_user_id, 'photo', null, profile.photo_paths?.[currentPhotoIndex]));
   const photos = profile.photos || [];
@@ -140,7 +142,8 @@ function renderDiscoveryCard(profile) {
 async function renderDiscover() {
   if (!discovery.length) await fetchNextDiscovery(true);
   if (discovery.length) renderDiscoveryCard(discovery[0]);
-  else $('#view-discover').innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your Nashik, your pace</p><h1>Discover</h1></div><button class="filter-button" id="toggle-filters" type="button">☷ Filters</button></div>${discoveryFiltersMarkup()}${noResults('You’re all caught up', 'No more profiles match these filters right now. Try widening your age range or checking back later.')}`;
+  else $('#view-discover').innerHTML = `<div class="view-heading"><div><p class="eyebrow">Your Nashik, your pace</p><h1>Discover</h1></div><button class="filter-button" id="toggle-filters" type="button">☷ Filters</button></div>${discoveryFiltersMarkup()}${noResults('You’re all caught up', 'No more profiles match these filters right now. Try widening your age range or checking back later.')}${canUndoPass ? '<button class="undo-pass-button" id="undo-pass" type="button">↶ Undo last pass</button>' : ''}`;
+  $('#undo-pass')?.addEventListener('click', undoPassAction);
   const toggle = $('#toggle-filters');
   if (toggle) toggle.addEventListener('click', () => { $('#discovery-filters').hidden = !$('#discovery-filters').hidden; });
   const filterForm = $('#discovery-filters');
@@ -167,13 +170,38 @@ async function actOnProfile(action, profile) {
         $('#open-match-list').addEventListener('click', () => { modal.close(); switchView('matches'); });
         modal.showModal();
       }
-    } else await passProfile(profile.public_user_id);
+    } else {
+      await passProfile(profile.public_user_id);
+      canUndoPass = true;
+    }
     discovery.shift();
     if (!discovery.length && hasMoreDiscovery) await fetchNextDiscovery();
     await renderDiscover(true);
   } catch (error) {
     setStatus(errorMessage(error), 'error');
     buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+async function undoPassAction(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const profile = await undoLastPass();
+    if (!profile) {
+      canUndoPass = false;
+      setStatus('There is no eligible recent pass to undo.', 'error');
+      await renderDiscover();
+      return;
+    }
+    discovery = discovery.filter((item) => item.public_user_id !== profile.public_user_id);
+    discovery.unshift(profile);
+    canUndoPass = false;
+    setStatus('Your last pass was undone.', 'success');
+    renderDiscoveryCard(profile);
+  } catch (error) {
+    setStatus(errorMessage(error), 'error');
+    button.disabled = false;
   }
 }
 

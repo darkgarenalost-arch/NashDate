@@ -82,8 +82,10 @@ async function loadUsers() {
     <h3>${escapeHtml(user.first_name)} · ${escapeHtml(user.public_user_id)}</h3>
     <p>${escapeHtml(user.account_status)}${user.is_paused ? ' · paused' : ''} · joined ${new Date(user.created_at).toLocaleDateString()}</p>
     <label>Account status<select data-user-status><option value="suspended" ${user.account_status === 'suspended' ? 'selected' : ''}>Suspend</option><option value="banned" ${user.account_status === 'banned' ? 'selected' : ''}>Permanently ban</option><option value="active" ${user.account_status === 'active' ? 'selected' : ''}>Reinstate</option></select></label>
-    <label>Audit note<textarea data-user-note maxlength="1000" rows="2" placeholder="Reason for this account action"></textarea></label>
+    <label>Audit note<textarea data-user-note maxlength="1000" rows="2" placeholder="Reason for this moderation action"></textarea></label>
     <button class="danger-button" data-save-user type="button">Save account action</button>
+    <p class="member-reshow-note">Re-show this profile to members who passed it. Blocks, preferences, and eligibility rules still apply.</p>
+    <button class="secondary-button member-reshow-button" data-reset-passes type="button">Re-show to people who passed</button>
   </article>`).join('') : '<p class="empty-state">No accounts match that search.</p>';
 }
 
@@ -100,19 +102,31 @@ $('#admin-user-search').addEventListener('submit', (event) => {
 });
 
 users.addEventListener('click', async (event) => {
-  const button = event.target.closest('[data-save-user]');
+  const button = event.target.closest('[data-save-user], [data-reset-passes]');
   if (!button) return;
   const card = button.closest('[data-user]');
+  const resetPasses = button.hasAttribute('data-reset-passes');
+  if (resetPasses && !window.confirm('Re-show this profile to every eligible member who previously passed it? Existing blocks and discovery preferences will remain in effect.')) return;
   button.disabled = true;
   try {
-    const { error } = await supabase.rpc('admin_set_account_status', {
-      p_public_user_id: card.dataset.user,
-      p_account_status: card.querySelector('[data-user-status]').value,
-      p_note: card.querySelector('[data-user-note]').value
-    });
-    if (error) throw error;
-    await Promise.all([loadUsers(), loadAudit()]);
-    showStatus('Account action saved and recorded in the audit log.');
+    if (resetPasses) {
+      const { data, error } = await supabase.rpc('admin_reset_passes_for_user', {
+        p_public_user_id: card.dataset.user,
+        p_note: card.querySelector('[data-user-note]').value
+      });
+      if (error) throw error;
+      await loadAudit();
+      showStatus(`Cleared ${Number(data) || 0} saved pass decision${Number(data) === 1 ? '' : 's'}. Members may see this profile again when otherwise eligible; blocks and preferences still apply. The action was audited.`);
+    } else {
+      const { error } = await supabase.rpc('admin_set_account_status', {
+        p_public_user_id: card.dataset.user,
+        p_account_status: card.querySelector('[data-user-status]').value,
+        p_note: card.querySelector('[data-user-note]').value
+      });
+      if (error) throw error;
+      await Promise.all([loadUsers(), loadAudit()]);
+      showStatus('Account action saved and recorded in the audit log.');
+    }
   } catch (error) {
     button.disabled = false;
     showStatus(error.message || 'Account action failed.', true);

@@ -12,6 +12,13 @@ export async function passProfile(publicUserId) {
   if (error) throw error;
 }
 
+export async function undoLastPass() {
+  const { data, error } = await supabase.rpc('undo_last_pass');
+  if (error) throw error;
+  if (!data) return null;
+  return { ...data, photos: await authorizedPhotos(data.photo_paths || []) };
+}
+
 export async function blockUser(publicUserId) {
   const { error } = await supabase.rpc('block_user', { p_public_user_id: publicUserId });
   if (error) throw error;

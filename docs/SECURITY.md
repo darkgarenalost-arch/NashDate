@@ -28,6 +28,7 @@ These anonymous checks do not prove protections for an authenticated malicious m
 ## Known gaps
 
 - The admin dashboard supports member search, audited account status actions, a 30-day aggregate activity chart, an audit-log viewer, and an advisory suspicious-account queue based on multiple open reports, high like volume, and repeated long profile biographies with matching gender and date of birth. These signals do not automatically suspend accounts. Role management UI remains absent. Seed the first admin only through the owner-only process in `docs/ADMIN.md`.
+- Members can undo their latest eligible pass through a discovery-safe RPC. Administrators/moderators can clear pass decisions targeting one member; the RPC records the affected count and note in the audit log. Blocks and compatibility/eligibility checks remain enforced.
 - Uploaded images are automatically approved until someone reports them; there is no proactive photo moderation queue.
 - Account deletion is deployed. An unauthenticated request returns HTTP 401 and a `pages.dev` CORS preflight returns HTTP 200. The authenticated deletion path has not been integration-tested because Google OAuth is not configured.
 - Admin audit records retain the actor's public NashDate ID while the internal Auth UUID is nulled on account deletion; target IDs are removed when the target profile is deleted.

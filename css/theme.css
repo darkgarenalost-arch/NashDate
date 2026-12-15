@@ -887,3 +887,24 @@ select option { background: #130b19; color: #fff; }
   .managed-photo > img { height: 140px; }
   .managed-photo-actions button { font-size: 9px !important; }
 }
+
+.undo-pass-button {
+  display: block;
+  margin: 13px auto 0;
+  padding: 9px 14px;
+  border: 1px solid #75406f;
+  border-radius: 999px;
+  background: #1b1022;
+  color: #ffd5e6;
+  font: 600 12px var(--sans);
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.undo-pass-button:hover:not(:disabled) {
+  border-color: #ff3f8e;
+  background: #ff3f8e1b;
+  transform: translateY(-1px);
+}
+.undo-pass-button:disabled { opacity: .6; cursor: wait; }
+.member-reshow-note { margin: 14px 0 7px; color: #bcaac5; font-size: 10px; line-height: 1.5; }
+.member-reshow-button { width: 100%; min-height: 40px; }
