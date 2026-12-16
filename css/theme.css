@@ -167,6 +167,29 @@ body:not(.app-body):not(.onboarding-body) {
 .principle h3 { margin: 20px 0 10px; font-family: var(--sans); font-weight: 700; }
 .principle p { color: #c7b9cc; }
 .site-footer { border-color: #ffffff12; color: #a995af; }
+.footer-links { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px; }
+.footer-links a { color:#c7b9cc; font-size:11px; text-decoration:none; }
+.footer-links a:hover { color:#ff78ad; }
+.faq-section {
+  max-width:1320px;
+  margin:0 auto;
+  padding:clamp(48px,7vw,82px) 6.2%;
+  border-top:1px solid #ffffff12;
+  display:grid;
+  grid-template-columns:minmax(230px,.78fr) minmax(0,1.3fr);
+  gap:clamp(28px,6vw,82px);
+}
+.faq-intro .eyebrow { margin-bottom:13px; }
+.faq-intro h2 { margin:0; color:#fff; font:700 clamp(30px,4vw,44px)/1.12 var(--sans); letter-spacing:-1.8px; }
+.faq-intro h2 em { color:#ff5d9d; font-style:normal; }
+.faq-intro>p:last-child { max-width:34ch; color:#c7b9cc; font-size:13px; line-height:1.7; }
+.faq-list { display:grid; gap:9px; }
+.faq-item { padding:0 17px; border:1px solid #59315f; border-radius:15px; background:linear-gradient(145deg,#1b1022,#130b19); }
+.faq-item summary { position:relative; padding:16px 30px 16px 0; color:#fff; font-size:13px; font-weight:600; line-height:1.5; list-style:none; cursor:pointer; }
+.faq-item summary::-webkit-details-marker { display:none; }
+.faq-item summary::after { content:"+"; position:absolute; top:14px; right:2px; color:#ff78ad; font-size:19px; font-weight:400; }
+.faq-item[open] summary::after { content:"−"; }
+.faq-item p { margin:0; padding:0 24px 16px 0; color:#c7b9cc; font-size:12px; line-height:1.75; }
 
 /* App shell and navigation */
 .app-body, .onboarding-body {
@@ -590,6 +613,10 @@ select option { background: #130b19; color: #fff; }
   .principle h3 { margin: 11px 0 7px; font-size: 15px; }
   .principle p { font-size: 12px; }
   .site-footer { padding: 18px 20px; }
+  .faq-section { grid-template-columns:minmax(0,1fr); gap:20px; padding:45px 20px 55px; }
+  .faq-item { padding:0 14px; }
+  .faq-item summary { font-size:12px; }
+  .footer-links { width:100%; order:3; gap:14px; }
 
   .app-header { height: 64px; padding: 0 17px; }
   .app-header .brand { font-size: 19px; gap: 6px; }

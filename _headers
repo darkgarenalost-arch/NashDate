@@ -5,3 +5,18 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=()
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' blob: data: https://zdeetvdgzeeizezrinfv.supabase.co; connect-src 'self' https://esm.sh https://zdeetvdgzeeizezrinfv.supabase.co wss://zdeetvdgzeeizezrinfv.supabase.co
+
+/app
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/app.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/onboarding.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/admin/
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
